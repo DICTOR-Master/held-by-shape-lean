@@ -1,0 +1,17 @@
+# Claims of the paper and of the Challenge header, and the theorems that prove them
+
+Format: claim :: kind :: checked theorems :: why the statements establish the claim and not only instances of it.
+
+- Proposition 2: every interior Admiral Cap of the Admiral layer is locked against all small slides and twists :: impossibility :: HeldByShape.Admiral.admiral_caps_locked :: one statement over all 21 interior caps of the layer, each with its exact contact corners written out, and over every motion (v, ω) in ℝ³ × ℝ³: the only admissible motion is zero
+- Proposition 2: every icosahedron of the Admiral layer is locked :: impossibility :: HeldByShape.Admiral.icosahedra_locked :: the 3 icosahedra of the layer, every motion (v, ω), exact contact corners
+- Proposition 2: of the face pyramids tested, 18 are locked :: impossibility :: HeldByShape.Admiral.face_pyramids_locked :: the 18 pyramids named in the statement, every motion (v, ω)
+- Proposition 2: the other 4 face pyramids tested, those resting on the layer's surface, are free and can be lifted out :: construction :: HeldByShape.Admiral.face_pyramids_free, HeldByShape.Admiral.p012_slideFree_allFaces, HeldByShape.Admiral.p042_slideFree_allFaces, HeldByShape.Admiral.p050_slideFree_allFaces, HeldByShape.Admiral.p057_slideFree_allFaces :: a nonzero slide admissible at every contact corner, and at every corner of every face except the base, so no face other than the base presses into a neighbour
+- Calibration: the tetrahedron layer of Dyskin et al., all 21 interior blocks locked :: impossibility :: HeldByShape.Dyskin.dyskin_tetrahedra_locked :: the 21 interior blocks of the layer, every motion (v, ω), exact contact corners
+- Calibration: a layer of upright cubes, every tested cube free :: construction :: HeldByShape.Cubes.cubes_free, HeldByShape.Cubes.p009_slideFree_allFaces, HeldByShape.Cubes.p031_slideFree_allFaces :: the 12 tested cubes each have a nonzero admissible slide (cubes_free), and each also against every face except its top (the twelve allFaces theorems, two named here)
+- Slides alone and slides with twists give the same counts :: structure :: HeldByShape.slideLocked_of_locked, HeldByShape.free_of_slideFree :: for every piece and every contact list, locked implies slide-locked and slide-free implies free, so each locked piece above is slide-locked and each free piece is free in both senses
+
+## Not formalised
+
+Proposition 1 (the octet's mixed (111) layer: every octahedron locked against slides and twists, every tetrahedron free) is proved in the paper by a general argument and is not in Lean.
+
+The exact data (`c_p…`, `cs_p…`, `faces_p…`) are definitions: that they are the contact corners of the Admiral layer of #47, of Dyskin's layer and of the cube layer was computed by the study's exact ℚ(φ) Python code (Sutherland–Hodgman clipping of every pair of touching faces) and is not proved in Lean; nor which pieces are interior (the outer ring is not tested). The statements say a free piece has a nonzero admissible slide; that it is the normal of the base is in the proof (the witness), not in the statement. Invariance under scaling (the Admiral data are 80 times the study's frame) is not stated. The test is first-order, one piece at a time with its neighbours fixed, as in the paper; the conclusion that the layer holds itself together is read from it and is not a separate Lean statement. The cube calibration covers the 12 cubes of the Lean data; the caption of the paper's Figure 4 says nine.

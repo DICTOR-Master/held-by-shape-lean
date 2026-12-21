@@ -1,0 +1,37 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "HeldByShape.slideLocked_of_locked",
+    "HeldByShape.free_of_slideFree",
+    "HeldByShape.Admiral.admiral_caps_locked",
+    "HeldByShape.Admiral.icosahedra_locked",
+    "HeldByShape.Admiral.face_pyramids_locked",
+    "HeldByShape.Admiral.face_pyramids_free",
+    "HeldByShape.Admiral.p012_slideFree_allFaces",
+    "HeldByShape.Admiral.p042_slideFree_allFaces",
+    "HeldByShape.Admiral.p050_slideFree_allFaces",
+    "HeldByShape.Admiral.p057_slideFree_allFaces",
+    "HeldByShape.Dyskin.dyskin_tetrahedra_locked",
+    "HeldByShape.Cubes.cubes_free",
+    "HeldByShape.Cubes.p009_slideFree_allFaces",
+    "HeldByShape.Cubes.p010_slideFree_allFaces",
+    "HeldByShape.Cubes.p015_slideFree_allFaces",
+    "HeldByShape.Cubes.p016_slideFree_allFaces",
+    "HeldByShape.Cubes.p017_slideFree_allFaces",
+    "HeldByShape.Cubes.p018_slideFree_allFaces",
+    "HeldByShape.Cubes.p022_slideFree_allFaces",
+    "HeldByShape.Cubes.p023_slideFree_allFaces",
+    "HeldByShape.Cubes.p024_slideFree_allFaces",
+    "HeldByShape.Cubes.p025_slideFree_allFaces",
+    "HeldByShape.Cubes.p030_slideFree_allFaces",
+    "HeldByShape.Cubes.p031_slideFree_allFaces"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

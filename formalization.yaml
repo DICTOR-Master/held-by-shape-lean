@@ -1,0 +1,240 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml v0.4
+version: "v0.4"
+
+project:
+  name: "Held by Shape Alone, Proposition 2: the Admiral layer locks"
+  description: >-
+    DICTO's paper "Held by Shape Alone" (paper #101) shows, as its
+    Proposition 2, that in the Admiral layer of his paper #47 every interior
+    Admiral Cap and every icosahedron is locked against all small slides and
+    twists, and that of the face pyramids tested 18 are locked and 4 are
+    free; the test is calibrated on the tetrahedron layer of Dyskin et al.
+    (all 21 interior blocks locked) and on a layer of upright cubes (every
+    cube free). This entry proves Proposition 2 and both calibrations in
+    Lean. A first-order motion (v, omega) of a piece with centre c is
+    admissible when (v + omega x (q - c)) . n <= 0 at every contact corner
+    (n the piece's outward face normal, q a corner of the exact contact
+    polygon); locked means only the zero motion is admissible. All data are
+    exact in Z[phi]. Locking is proved by exact Farkas certificates (twelve
+    nonnegative combinations of the contact rows equal to positive multiples
+    of the unit vectors of R^6), freedom by an exact admissible slide, every
+    check decided by the kernel. Locked implies slide-locked and slide-free
+    implies free, so slides alone and slides with twists give the same
+    counts. Not formalised: Proposition 1 (the octet's mixed layer), and
+    that the data are the contact corners of the three layers (computed by
+    the study's exact code and given as definitions).
+  authors:
+    - name: "DICTO"
+      orcid: "0009-0001-2620-2036"
+      github: "DICTOR-Master"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - name: "DICTO"
+      orcid: "0009-0001-2620-2036"
+      github: "DICTOR-Master"
+
+classification:
+  arxiv: ["math.MG"]
+  msc2020: ["52C99", "70B10", "03B35"]
+
+sources:
+  - title: "Held by Shape Alone: the Octet's Mixed Layer and the Admiral Layer"
+    authors:
+      - name: "DICTO"
+        orcid: "0009-0001-2620-2036"
+        github: "DICTOR-Master"
+    id: "doi:10.5281/zenodo.24030329"
+    type: "paper"
+    location: "Zenodo, paper #101, version 1 (7 November 2026); Proposition 2 and its calibration (Sections 3 and 4)"
+    relationship: "formalizes"
+    note: >-
+      Proposition 2 is admiral_caps_locked, icosahedra_locked,
+      face_pyramids_locked and face_pyramids_free (with the four all-faces
+      exit theorems); the calibration is dyskin_tetrahedra_locked and
+      cubes_free (with the twelve all-faces exit theorems); slides alone
+      versus slides with twists is slideLocked_of_locked and
+      free_of_slideFree. The Admiral Caps and the Admiral layer, and their
+      names, are DICTO's. Not formalised: Proposition 1; that the exact data
+      are the contact corners of the three layers; which pieces are
+      interior; the direction of the exit slide (in the proof, not in the
+      statement). The Lean cube layer has 12 tested cubes; the caption of
+      the paper's Figure 4 says nine.
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "participated"
+  - title: "Topological interlocking of platonic solids: a way to new materials and structures"
+    authors:
+      - "A. V. Dyskin"
+      - "Y. Estrin"
+      - "A. J. Kanel-Belov"
+      - "E. Pasternak"
+    id: "doi:10.1080/0950083031000073339"
+    type: "paper"
+    location: "Philosophical Magazine Letters 83 (2003) 197-203"
+    relationship: "background"
+    note: >-
+      Cited only. Topological interlocking and the interlocking layers of
+      the Platonic solids; with their Scripta Materialia 44 (2001) paper,
+      the tetrahedron layer used here as the positive calibration.
+    author_endorsement: "n/a"
+  - title: "Theorie der einfachen Ungleichungen"
+    authors:
+      - "J. Farkas"
+    id: "doi:10.1515/crll.1902.124.1"
+    type: "paper"
+    location: "Journal fuer die reine und angewandte Mathematik 124 (1902) 1-27"
+    relationship: "background"
+    note: >-
+      Cited only. The locking certificates are the easy direction of
+      Farkas' lemma: a nonnegative combination of the contact inequalities
+      equal to a positive multiple of each unit vector, checked exactly.
+    author_endorsement: "n/a"
+  - title: "Every Mix of the Platonic Solids Fills Space"
+    authors:
+      - name: "DICTO"
+        orcid: "0009-0001-2620-2036"
+        github: "DICTOR-Master"
+    id: "doi:10.5281/zenodo.23551326"
+    type: "paper"
+    location: "Zenodo, paper #47"
+    relationship: "background"
+    note: "The Admiral layer (the icosahedron slab of Lemma 4), whose pieces are tested here."
+    author_endorsement: "participated"
+
+related_formalizations:
+  - id: "https://github.com/DICTOR-Master/heptahedra-carbon-cages-lean"
+    relationship: "other"
+    note: >-
+      DICTO's entry for paper #126 (PALOMAR-2026-12-04-000069). Shared: the
+      module DictoHeptahedra/ZPhi.lean (exact arithmetic in Z[phi], decided
+      positivity and its soundness), the same file. Its theorems are not
+      used here, and this entry's layers and theorems are not in it.
+  - id: "https://github.com/DICTOR-Master/dicto-heptahedra-networks-lean"
+    relationship: "other"
+    note: >-
+      DICTO's entry for paper #136 (PALOMAR-2026-12-18-000123 v1). Shared:
+      the same module DictoHeptahedra/ZPhi.lean. Its theorems are not used
+      here, and this entry's layers and theorems are not in it.
+
+status:
+  scope: >-
+    Formalised (Challenge, 24 theorems): admiral_caps_locked (21 Admiral
+    Caps), icosahedra_locked (3), face_pyramids_locked (18),
+    face_pyramids_free (4) and the four all-faces exit theorems of the free
+    pyramids; dyskin_tetrahedra_locked (21 blocks of Dyskin's layer);
+    cubes_free (12 cubes) and the twelve all-faces exit theorems of the
+    cubes; slideLocked_of_locked and free_of_slideFree. Not formalised:
+    Proposition 1 (the octet's mixed (111) layer); that the exact data are
+    the contact corners of the Admiral layer, of Dyskin's layer and of the
+    cube layer (computed by the study's exact Python code, Sutherland-Hodgman
+    clipping, and given as definitions); which pieces are interior; the
+    direction of the exit slide as a statement; invariance under scaling;
+    the conclusion that the layer holds itself together, beyond the
+    first-order test of one piece at a time.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Opus (Anthropic)"]
+      framework: "Claude Code (Opus)"
+      tool_setup: >-
+        A Claude Code agent wrote the definitions, the statements and the
+        proofs, the exact Q(phi) code that computes the contact polygons
+        and finds the certificates by exact linear programming (plain
+        Python, in the study), the export of data and certificates to Lean,
+        and the generator of the Challenge from the Lean sources
+        (scripts/mk_challenge.py), and ran the Lake builds and the
+        comparator against Mathlib v4.35.0-rc2 on a Linux compute machine.
+      cost:
+        wall_time: "about two days (19 and 21 December 2026)"
+        spend_usd: "subscription-based"
+        hardware: "local Linux machine"
+      prompting_notes: >-
+        DICTO found the result (paper #101) and asked for its claims in Lean
+        with exact certificates, then for a Palomar entry.
+  spend_usd: "subscription-based"
+  notes: >-
+    DICTO posed the formalization and directed the work; every definition,
+    statement and proof was written by the agent. The build was checked by a
+    full recompilation and #print axioms (only propext, Classical.choice and
+    Quot.sound), and three altered statements (a free pyramid added to the
+    locked caps; a Dyskin block with its centre moved, with its own
+    certificate; a free pyramid claimed locked with another pyramid's
+    certificate) were each rejected. No independent human line-by-line audit
+    of the Lean code has been made.
+
+fidelity:
+  divergences: >-
+    (1) A piece is given by its centre c and its contact corners (n, q): n
+    the outward normal of the piece's face, q a corner of the contact
+    polygon; the paper's linear programs on these inequalities are replaced
+    by exact certificates checked in Lean. (2) Coordinates are exact in
+    Z[phi], scaled to integers: the Admiral layer 80 times the study's
+    exact frame, the cubes 2 times, the Dyskin layer 1 time; normals are
+    scaled by positive factors. (3) "Free" in the aggregate statements is
+    SlideFree (a nonzero slide with no twist), which implies Free
+    (free_of_slideFree). (4) The aggregate statements name every tested
+    piece in a list; the data are written on one line each in the Challenge
+    (whitespace only) to fit Palomar's size caps.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: >-
+    The Challenge is generated mechanically from the Lean sources
+    (scripts/mk_challenge.py), so every definition and statement is the
+    library's own text (the namespaces DictoHeptahedraProof and Rec066
+    become HeldByShape; the exact data are written on one line each with
+    the spaces removed); the Solution is the Challenge word for word with
+    each proof taken from the library, and a script checks this. The
+    certificates were found by exact linear programming and are rechecked
+    in full in Lean. The comparator was run locally with Lean's kernel,
+    NanoDa and con-ron.
+
+alignment:
+  namespace: "HeldByShape"
+  statements:
+    - source: "#101, Proposition 2 (Admiral Caps)"
+      lean: "HeldByShape.Admiral.admiral_caps_locked"
+      module: "Challenge"
+      status: "proved"
+    - source: "#101, Proposition 2 (icosahedra)"
+      lean: "HeldByShape.Admiral.icosahedra_locked"
+      module: "Challenge"
+      status: "proved"
+    - source: "#101, Proposition 2 (18 face pyramids locked)"
+      lean: "HeldByShape.Admiral.face_pyramids_locked"
+      module: "Challenge"
+      status: "proved"
+    - source: "#101, Proposition 2 (4 face pyramids free)"
+      lean: "HeldByShape.Admiral.face_pyramids_free"
+      module: "Challenge"
+      status: "proved"
+      note: "With p012_slideFree_allFaces, p042_slideFree_allFaces, p050_slideFree_allFaces, p057_slideFree_allFaces."
+    - source: "#101, calibration (Dyskin's tetrahedron layer)"
+      lean: "HeldByShape.Dyskin.dyskin_tetrahedra_locked"
+      module: "Challenge"
+      status: "proved"
+    - source: "#101, calibration (layer of upright cubes)"
+      lean: "HeldByShape.Cubes.cubes_free"
+      module: "Challenge"
+      status: "proved"
+      note: "With the twelve all-faces exit theorems. 12 cubes; the caption of Figure 4 says nine."
+    - source: "#101, Proposition 2 (slides alone and slides with twists give the same counts)"
+      lean: "HeldByShape.slideLocked_of_locked"
+      module: "Challenge"
+      status: "proved"
+      note: "With free_of_slideFree."
+    - source: "#101, Proposition 1 (the octet's mixed layer)"
+      lean: "none"
+      module: "none"
+      status: "not formalized"
+
+acknowledgements: >-
+  Mathlib and the Lean FRO toolchain; the Palomar template. A. V. Dyskin,
+  Y. Estrin, A. J. Kanel-Belov and E. Pasternak, whose interlocking layer is
+  the calibration; J. Farkas, whose lemma the certificates use.
