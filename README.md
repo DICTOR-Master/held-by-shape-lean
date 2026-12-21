@@ -28,7 +28,7 @@ All data are exact in ℤ[φ], φ the golden ratio (`(a, b)` is `a + bφ`). The 
 | `Admiral.p012_slideFree_allFaces`, `p042_…`, `p050_…`, `p057_…` | each free pyramid has a nonzero slide admissible at every corner of every face except its base |
 | `Dyskin.dyskin_tetrahedra_locked` | calibration: the 21 interior blocks of the tetrahedron layer of Dyskin et al. are `Locked` |
 | `Cubes.cubes_free` | calibration: the 12 tested upright cubes are `SlideFree` |
-| `Cubes.p009_slideFree_allFaces`, … (12) | each tested cube has a nonzero slide admissible at every corner of every face except its top |
+| `Cubes.p009_slideFree_allFaces`, … (12) | each tested cube has a nonzero slide admissible at every corner of every face except its bottom face (z = 0, outward normal −e₃; the face at z = 2 is included), so the checks describe a slide toward the bottom face in these coordinates |
 | `slideLocked_of_locked`, `free_of_slideFree` | `Locked → SlideLocked` and `SlideFree → Free`: slides alone and slides with twists give the same counts |
 
 Each aggregate theorem reads `∀ p ∈ [(c_p029, cs_p029), …], Locked p.1 p.2` (or `SlideFree`), the list naming every
