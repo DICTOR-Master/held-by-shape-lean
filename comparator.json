@@ -4,6 +4,16 @@
   "theorem_names": [
     "HeldByShape.slideLocked_of_locked",
     "HeldByShape.free_of_slideFree",
+    "HeldByShape.locked_scale",
+    "HeldByShape.slideLocked_scale",
+    "HeldByShape.free_scale",
+    "HeldByShape.slideFree_scale",
+    "HeldByShape.slideFree_of_liftsOut",
+    "HeldByShape.Octet.octet_faces",
+    "HeldByShape.Octet.octet_layer",
+    "HeldByShape.Octet.octet_shared",
+    "HeldByShape.Octet.octet_octahedra_locked",
+    "HeldByShape.Octet.octet_tetrahedra_lift",
     "HeldByShape.Admiral.admiral_caps_locked",
     "HeldByShape.Admiral.icosahedra_locked",
     "HeldByShape.Admiral.face_pyramids_locked",
@@ -12,6 +22,7 @@
     "HeldByShape.Admiral.p042_slideFree_allFaces",
     "HeldByShape.Admiral.p050_slideFree_allFaces",
     "HeldByShape.Admiral.p057_slideFree_allFaces",
+    "HeldByShape.Admiral.face_pyramids_exit",
     "HeldByShape.Dyskin.dyskin_tetrahedra_locked",
     "HeldByShape.Cubes.cubes_free",
     "HeldByShape.Cubes.p009_slideFree_allFaces",
@@ -25,7 +36,8 @@
     "HeldByShape.Cubes.p024_slideFree_allFaces",
     "HeldByShape.Cubes.p025_slideFree_allFaces",
     "HeldByShape.Cubes.p030_slideFree_allFaces",
-    "HeldByShape.Cubes.p031_slideFree_allFaces"
+    "HeldByShape.Cubes.p031_slideFree_allFaces",
+    "HeldByShape.Cubes.cubes_exit"
   ],
   "definition_names": [],
   "permitted_axioms": [

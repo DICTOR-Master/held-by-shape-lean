@@ -14,6 +14,9 @@ open DictoHeptahedraProof Rec066
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
+/-- The bottom face of a cube: outward normal `-e₃`, its corners those of the listed face corners at height `z = 0`. -/
+def bottom (fs : List Contact) : Face := (((0, 0), (0, 0), (-1, 0)), ((fs.map Prod.snd).filter (fun q => q.2.2 = (0, 0))).dedup)
+
 /-! piece 9: cube, 16 contact corners with 4 neighbours -/
 def c_p009 : ZV := ((-3, 0), (-1, 0), (1, 0))
 def cs_p009 : List Contact :=
@@ -606,5 +609,11 @@ theorem cubes_free : ∀ p ∈ ([(c_p009, cs_p009), (c_p010, cs_p010), (c_p015, 
   · exact p025_slideFree
   · exact p030_slideFree
   · exact p031_slideFree
+
+/-- The 12 tested cubes leave along the outward normal of their bottom face; the contact corners are among the corners
+of the other faces. -/
+theorem cubes_exit : ∀ p ∈ ([(c_p009, cs_p009, faces_p009, bottom faces_p009), (c_p010, cs_p010, faces_p010, bottom faces_p010), (c_p015, cs_p015, faces_p015, bottom faces_p015), (c_p016, cs_p016, faces_p016, bottom faces_p016), (c_p017, cs_p017, faces_p017, bottom faces_p017), (c_p018, cs_p018, faces_p018, bottom faces_p018), (c_p022, cs_p022, faces_p022, bottom faces_p022), (c_p023, cs_p023, faces_p023, bottom faces_p023), (c_p024, cs_p024, faces_p024, bottom faces_p024), (c_p025, cs_p025, faces_p025, bottom faces_p025), (c_p030, cs_p030, faces_p030, bottom faces_p030), (c_p031, cs_p031, faces_p031, bottom faces_p031)] : List (ZV × List Contact × List Contact × Face)), (∀ q ∈ p.2.1, q ∈ p.2.2.1) ∧ LiftsOut p.1 p.2.2.1 p.2.2.2 := by
+  simp only [List.mem_cons, List.not_mem_nil, or_false]
+  rintro p (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) <;> exact exitW_of_chk (by decide +kernel)
 
 end Rec066.Cubes

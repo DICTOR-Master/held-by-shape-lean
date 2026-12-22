@@ -3,16 +3,21 @@
 version: "v0.4"
 
 project:
-  name: "Held by Shape Alone, Proposition 2: the Admiral layer locks"
+  name: "Held by Shape Alone, Propositions 1 and 2: the octet's mixed layer and the Admiral layer"
   description: >-
     DICTO's paper "Held by Shape Alone" (paper #101) shows, as its
-    Proposition 2, that in the Admiral layer of his paper #47 every interior
+    Proposition 1, that in a single (111) layer of the octet every
+    octahedron is locked against slides and twists and every tetrahedron is
+    free, lifted straight out through its face on the layer's surface; and,
+    as its Proposition 2, that in the Admiral layer of his paper #47 every interior
     Admiral Cap and every icosahedron is locked against all small slides and
     twists, and that of the face pyramids tested 18 are locked and 4 are
     free; the test is calibrated on the tetrahedron layer of Dyskin et al.
     (all 21 interior blocks locked) and on a layer of upright cubes (every
-    cube free). This entry proves Proposition 2 and both calibrations in
-    Lean. A first-order motion (v, omega) of a piece with centre c is
+    cube free). This entry proves Propositions 1 and 2 and both calibrations in
+    Lean; version 2 adds Proposition 1, the exit of each free piece along
+    the outward normal of its base, and the invariance of every result
+    under scaling the data. A first-order motion (v, omega) of a piece with centre c is
     admissible when (v + omega x (q - c)) . n <= 0 at every contact corner
     (n the piece's outward face normal, q a corner of the exact contact
     polygon); locked means only the zero motion is admissible. All data are
@@ -21,9 +26,12 @@ project:
     of the unit vectors of R^6), freedom by an exact admissible slide, every
     check decided by the kernel. Locked implies slide-locked and slide-free
     implies free, so slides alone and slides with twists give the same
-    counts. Not formalised: Proposition 1 (the octet's mixed layer), and
-    that the data are the contact corners of the three layers (computed by
-    the study's exact code and given as definitions).
+    counts. In the octet's layer the octahedron's certificates are the
+    paper's argument in exact form, every translate is covered, and every
+    side face is proved to be a whole face of a neighbour. Not formalised:
+    that the data of Proposition 2 are the contact corners of the three
+    layers (computed by the study's exact code and given as definitions),
+    and that the octet's pieces fill the slab without overlap.
   authors:
     - name: "DICTO"
       orcid: "0009-0001-2620-2036"
@@ -46,20 +54,25 @@ sources:
         github: "DICTOR-Master"
     id: "doi:10.5281/zenodo.24030329"
     type: "paper"
-    location: "Zenodo, paper #101, version 1 (7 November 2026); Proposition 2 and its calibration (Sections 3 and 4)"
+    location: "Zenodo, paper #101, version 1 (7 November 2026); Propositions 1 and 2 and the calibration (Sections 2, 3 and 4)"
     relationship: "formalizes"
     note: >-
-      Proposition 2 is admiral_caps_locked, icosahedra_locked,
+      Proposition 1 is octet_octahedra_locked and octet_tetrahedra_lift, on
+      the layer of octet_faces, octet_layer and octet_shared. Proposition 2
+      is admiral_caps_locked, icosahedra_locked,
       face_pyramids_locked and face_pyramids_free (with the four all-faces
-      exit theorems); the calibration is dyskin_tetrahedra_locked and
-      cubes_free (with the twelve all-faces exit theorems); slides alone
-      versus slides with twists is slideLocked_of_locked and
-      free_of_slideFree. The Admiral Caps and the Admiral layer, and their
-      names, are DICTO's. Not formalised: Proposition 1; that the exact data
-      are the contact corners of the three layers; which pieces are
-      interior; the direction of the exit slide (in the proof, not in the
-      statement). The Lean cube layer has 12 tested cubes; the caption of
-      the paper's Figure 4 says nine.
+      exit theorems) and face_pyramids_exit (each free pyramid leaves along
+      the outward normal of its base); the calibration is
+      dyskin_tetrahedra_locked, cubes_free (with the twelve all-faces exit
+      theorems) and cubes_exit; slides alone versus slides with twists is
+      slideLocked_of_locked, free_of_slideFree and slideFree_of_liftsOut;
+      scaling is locked_scale, slideLocked_scale, free_scale and
+      slideFree_scale. The Admiral Caps and the Admiral layer, and their
+      names, are DICTO's. Not formalised: that the exact data of
+      Proposition 2 are the contact corners of the three layers; which
+      pieces are interior; that the octet's pieces fill the slab without
+      overlap. The Lean cube layer has 12 tested cubes; the caption of the
+      paper's Figure 4 says nine.
     license: "CC-BY-SA-4.0"
     author_endorsement: "participated"
   - title: "Topological interlocking of platonic solids: a way to new materials and structures"
@@ -118,19 +131,27 @@ related_formalizations:
 
 status:
   scope: >-
-    Formalised (Challenge, 24 theorems): admiral_caps_locked (21 Admiral
-    Caps), icosahedra_locked (3), face_pyramids_locked (18),
-    face_pyramids_free (4) and the four all-faces exit theorems of the free
-    pyramids; dyskin_tetrahedra_locked (21 blocks of Dyskin's layer);
-    cubes_free (12 cubes) and the twelve all-faces exit theorems of the
-    cubes; slideLocked_of_locked and free_of_slideFree. Not formalised:
-    Proposition 1 (the octet's mixed (111) layer); that the exact data are
-    the contact corners of the Admiral layer, of Dyskin's layer and of the
-    cube layer (computed by the study's exact Python code, Sutherland-Hodgman
-    clipping, and given as definitions); which pieces are interior; the
-    direction of the exit slide as a statement; invariance under scaling;
-    the conclusion that the layer holds itself together, beyond the
-    first-order test of one piece at a time.
+    Formalised (Challenge, 36 theorems): Proposition 1, octet_octahedra_locked
+    (every octahedron of the octet's (111) layer, every translate) and
+    octet_tetrahedra_lift (every tetrahedron, both kinds, every translate,
+    lifts out through its face on the layer's surface with u . m < 0), on
+    the layer of octet_faces, octet_layer and octet_shared; Proposition 2,
+    admiral_caps_locked (21 Admiral Caps), icosahedra_locked (3),
+    face_pyramids_locked (18), face_pyramids_free (4), the four all-faces
+    exit theorems of the free pyramids and face_pyramids_exit (each along
+    the outward normal of its base, u . m < 0); dyskin_tetrahedra_locked
+    (21 blocks of Dyskin's layer); cubes_free (12 cubes), the twelve
+    all-faces exit theorems of the cubes and cubes_exit (each along the
+    outward normal of its bottom face); slideLocked_of_locked,
+    free_of_slideFree and slideFree_of_liftsOut; locked_scale,
+    slideLocked_scale, free_scale and slideFree_scale. Not formalised: that
+    the exact data of Proposition 2 are the contact corners of the Admiral
+    layer, of Dyskin's layer and of the cube layer (computed by the study's
+    exact Python code, Sutherland-Hodgman clipping, and given as
+    definitions); which pieces are interior; that the translates of the
+    octet's three pieces fill the slab without overlap (the octet, from #47
+    and #92); the conclusion that the layer holds itself together, beyond
+    the first-order test of one piece at a time.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -149,7 +170,7 @@ automation:
         (scripts/mk_challenge.py), and ran the Lake builds and the
         comparator against Mathlib v4.35.0-rc2 on a Linux compute machine.
       cost:
-        wall_time: "about two days (19 and 21 December 2026)"
+        wall_time: "about two days (19 and 21 December 2026), and one day for version 2 (22 December 2026)"
         spend_usd: "subscription-based"
         hardware: "local Linux machine"
       prompting_notes: >-
@@ -160,10 +181,13 @@ automation:
     DICTO posed the formalization and directed the work; every definition,
     statement and proof was written by the agent. The build was checked by a
     full recompilation and #print axioms (only propext, Classical.choice and
-    Quot.sound), and three altered statements (a free pyramid added to the
+    Quot.sound), and six altered statements (a free pyramid added to the
     locked caps; a Dyskin block with its centre moved, with its own
     certificate; a free pyramid claimed locked with another pyramid's
-    certificate) were each rejected. No independent human line-by-line audit
+    certificate; the octet's tetrahedron claimed locked with the
+    octahedron's certificate; the octet's octahedron claimed to lift out
+    through its top face; a free pyramid claimed to leave along the
+    reversed normal of its base) were each rejected. No independent human line-by-line audit
     of the Lean code has been made.
 
 fidelity:
@@ -173,12 +197,18 @@ fidelity:
     polygon; the paper's linear programs on these inequalities are replaced
     by exact certificates checked in Lean. (2) Coordinates are exact in
     Z[phi], scaled to integers: the Admiral layer 80 times the study's
-    exact frame, the cubes 2 times, the Dyskin layer 1 time; normals are
-    scaled by positive factors. (3) "Free" in the aggregate statements is
+    exact frame, the cubes 2 times, the Dyskin layer 1 time, the octet
+    layer 2 times the octet whose octahedron has the corners +-e_i; normals
+    are scaled by positive factors (the scaling theorems show that no
+    result depends on these factors). (3) "Free" in the aggregate statements is
     SlideFree (a nonzero slide with no twist), which implies Free
     (free_of_slideFree). (4) The aggregate statements name every tested
     piece in a list; the data are written on one line each in the Challenge
-    (whitespace only) to fit Palomar's size caps.
+    (whitespace only) to fit Palomar's size caps. (5) "Every octahedron"
+    and "every tetrahedron" of the octet's layer are the translates by
+    lv a b (a, b integers) of one octahedron and two tetrahedra; the paper's
+    "free" for the tetrahedra is LiftsOut with u . m < 0, which implies
+    SlideFree and Free.
 
 review:
   status: "self-assessed"
@@ -198,6 +228,16 @@ review:
 alignment:
   namespace: "HeldByShape"
   statements:
+    - source: "#101, Proposition 1 (every octahedron of the octet's (111) layer locked)"
+      lean: "HeldByShape.Octet.octet_octahedra_locked"
+      module: "Challenge"
+      status: "proved"
+      note: "On the layer of octet_faces, octet_layer and octet_shared."
+    - source: "#101, Proposition 1 (every tetrahedron lifted straight out through its face on the layer's surface)"
+      lean: "HeldByShape.Octet.octet_tetrahedra_lift"
+      module: "Challenge"
+      status: "proved"
+      note: "With slideFree_of_liftsOut and free_of_slideFree."
     - source: "#101, Proposition 2 (Admiral Caps)"
       lean: "HeldByShape.Admiral.admiral_caps_locked"
       module: "Challenge"
@@ -215,6 +255,10 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "With p012_slideFree_allFaces, p042_slideFree_allFaces, p050_slideFree_allFaces, p057_slideFree_allFaces."
+    - source: "#101, Section 3 and Figure 3 (each free face pyramid lifted out along the normal of its base)"
+      lean: "HeldByShape.Admiral.face_pyramids_exit"
+      module: "Challenge"
+      status: "proved"
     - source: "#101, calibration (Dyskin's tetrahedron layer)"
       lean: "HeldByShape.Dyskin.dyskin_tetrahedra_locked"
       module: "Challenge"
@@ -223,16 +267,17 @@ alignment:
       lean: "HeldByShape.Cubes.cubes_free"
       module: "Challenge"
       status: "proved"
-      note: "With the twelve all-faces exit theorems. 12 cubes; the caption of Figure 4 says nine."
+      note: "With the twelve all-faces exit theorems and cubes_exit. 12 cubes; the caption of Figure 4 says nine."
     - source: "#101, Proposition 2 (slides alone and slides with twists give the same counts)"
       lean: "HeldByShape.slideLocked_of_locked"
       module: "Challenge"
       status: "proved"
-      note: "With free_of_slideFree."
-    - source: "#101, Proposition 1 (the octet's mixed layer)"
-      lean: "none"
-      module: "none"
-      status: "not formalized"
+      note: "With free_of_slideFree and slideFree_of_liftsOut."
+    - source: "#101, the data at 80 and 2 times the study's frame (scaling changes no result)"
+      lean: "HeldByShape.locked_scale"
+      module: "Challenge"
+      status: "proved"
+      note: "With slideLocked_scale, free_scale and slideFree_scale."
 
 acknowledgements: >-
   Mathlib and the Lean FRO toolchain; the Palomar template. A. V. Dyskin,

@@ -3,7 +3,7 @@
 
 Every definition and every theorem statement is copied character for character from the library file named in the
 comment before its group, except that the exact data (c_p…, cs_p…, faces_p…) are written on one line each with the
-spaces inside their values removed, to fit Palomar's caps of 1,000 lines and 100 KiB; the namespaces DictoHeptahedraProof and Rec066 become HeldByShape (Rec066.Admiral,
+spaces inside their values removed (also the layer pieces oc, tu, td and the bases base_p…), to fit Palomar's caps of 1,000 lines and 100 KiB; the namespaces DictoHeptahedraProof and Rec066 become HeldByShape (Rec066.Admiral,
 Rec066.Dyskin and Rec066.Cubes become HeldByShape.Admiral, HeldByShape.Dyskin and HeldByShape.Cubes). Challenge.lean
 proves nothing (each proof is `sorry`); Solution.lean is the same text with each proof taken from the library.
 Run from the repository root: python3 scripts/mk_challenge.py
@@ -21,7 +21,7 @@ def block(fname, name):
     """The docstring (`/-- … -/` only) and text of the declaration `name` in fname: up to the next blank line or
     declaration."""
     lines = (ROOT / fname).read_text(encoding="utf-8").split("\n")
-    pat = re.compile(r"^(noncomputable )?(def|abbrev|theorem|lemma) " + re.escape(name) + r"[ :{(]")
+    pat = re.compile(r"^(noncomputable )?(def|abbrev|theorem|lemma|structure) " + re.escape(name) + r"[ :{(]|^structure " + re.escape(name) + r"$|^structure " + re.escape(name) + r" where")
     for i, line in enumerate(lines):
         if pat.match(line):
             start = i
@@ -63,65 +63,80 @@ def pieces(fname, thm):
 
 ADM, DYS, CUB, LOCK, ZPHI = "Rec066/Admiral.lean", "Rec066/Dyskin.lean", "Rec066/Cubes.lean", "Rec066/Lock.lean", \
     "DictoHeptahedra/ZPhi.lean"
+OCT = "Rec066/Octet.lean"
 
-# (library file, Challenge namespace, library namespace, aggregate theorems, pieces with an all-faces exit theorem)
+# (library file, Challenge namespace, library namespace, aggregate theorems, pieces with an all-faces exit theorem,
+#  the theorem that they leave along the normal of their base)
 LAYERS = [
     (ADM, "HeldByShape.Admiral", "Rec066.Admiral",
-     ["admiral_caps_locked", "icosahedra_locked", "face_pyramids_locked", "face_pyramids_free"], ["face_pyramids_free"]),
-    (DYS, "HeldByShape.Dyskin", "Rec066.Dyskin", ["dyskin_tetrahedra_locked"], []),
-    (CUB, "HeldByShape.Cubes", "Rec066.Cubes", ["cubes_free"], ["cubes_free"]),
+     ["admiral_caps_locked", "icosahedra_locked", "face_pyramids_locked", "face_pyramids_free"], ["face_pyramids_free"],
+     "face_pyramids_exit"),
+    (DYS, "HeldByShape.Dyskin", "Rec066.Dyskin", ["dyskin_tetrahedra_locked"], [], None),
+    (CUB, "HeldByShape.Cubes", "Rec066.Cubes", ["cubes_free"], ["cubes_free"], "cubes_exit"),
 ]
 
 HEADER = '''/-!
-# Held by Shape Alone, Proposition 2: the Admiral layer locks, checked by exact Farkas certificates
+# Held by Shape Alone, Propositions 1 and 2: the octet's mixed (111) layer and the Admiral layer
 
-**Informal statement.** A piece of a layer, with reference point `c`, touches neighbours that are held fixed. Each
-contact corner is a pair `(n, q)`: the outward normal `n` of the piece's face and one corner `q` of the contact polygon
-(the exact overlap of the two touching faces). A first-order motion of the piece, velocity `v` and turning rate `ω`, is
-admissible (`Admissible`) when `(v + ω × (q − c)) · n ≤ 0` at every contact corner. The piece is locked (`Locked`) when
-only `v = ω = 0` is admissible, slide-locked (`SlideLocked`) when only `v = 0` is admissible with `ω = 0`, free (`Free`)
-when some nonzero motion is admissible, slide-free (`SlideFree`) when some nonzero slide is. All coordinates are exact in
-`ℤ[φ]` (`(a, b)` is `a + bφ`, `ev`, `evV`).
+**Informal statement.** A piece with centre `c` touches fixed neighbours; each contact corner `(n, q)` is the outward
+normal `n` of its face and a corner `q` of the contact polygon. A motion `(v, ω)` is admissible when
+`(v + ω × (q − c)) · n ≤ 0` at every contact corner; `Locked`: only zero is admissible; `SlideFree`: a nonzero slide is;
+`LiftsOut`: the slide along the outward normal of a face `b` of the piece is admissible. Coordinates are exact in `ℤ[φ]`.
 
-1. `Admiral.admiral_caps_locked`: the 21 interior Admiral Caps of the Admiral layer of #47 are locked.
-2. `Admiral.icosahedra_locked`: its 3 icosahedra are locked.
-3. `Admiral.face_pyramids_locked`: 18 of its face pyramids are locked.
-4. `Admiral.face_pyramids_free`: the other 4 tested face pyramids are slide-free; `p012_slideFree_allFaces`,
-   `p042_…`, `p050_…`, `p057_…`: each has a nonzero slide that presses into none of its faces except its base.
-5. Calibration: `Dyskin.dyskin_tetrahedra_locked` (21 interior blocks of the tetrahedron layer of Dyskin et al.
-   locked) and `Cubes.cubes_free` (12 upright cubes slide-free; with the all-faces exit theorems).
-6. `slideLocked_of_locked`, `free_of_slideFree`: locked pieces are slide-locked and slide-free pieces are free, so
-   slides alone and slides with twists give the same counts.
+1. Proposition 1 (`Octet`: translates of an octahedron and two tetrahedra in one (111) layer, every side face a whole
+   face of a neighbour): `octet_octahedra_locked`, `octet_tetrahedra_lift` (out through the surface face, `u · m < 0`).
+2. Proposition 2 (Admiral layer of #47): `admiral_caps_locked` (21), `icosahedra_locked` (3), `face_pyramids_locked`
+   (18), `face_pyramids_free` (4) and `face_pyramids_exit` (along the outward normal of the base, `u · m < 0`).
+3. Calibration: `dyskin_tetrahedra_locked` (21 blocks of Dyskin et al.), `cubes_free` and `cubes_exit` (12 cubes).
+4. Slides alone and with twists give the same counts; scaling by `k, m > 0` changes nothing (`locked_scale`, …).
 
-The Admiral data are 80 times the exact frame of the study, the cubes 2 times, the Dyskin layer 1 time.
+Data: Admiral 80 times the study's frame, cubes and octet 2 times, Dyskin 1 time.
 
-**Sources.** DICTO, *Held by Shape Alone: the Octet's Mixed Layer and the Admiral Layer* (paper #101), Zenodo,
-version 1, doi:10.5281/zenodo.24030329: Proposition 2 and its calibration. Topological interlocking and the
-tetrahedron layer are those of Dyskin, Estrin, Kanel-Belov and Pasternak (2001, 2003); the Admiral Caps and the
-Admiral layer are DICTO's (#47). The locking proofs are Farkas certificates. Every definition and statement is copied
-character for character from the Lean library by `scripts/mk_challenge.py` (the exact data on one line each, spaces
-removed); the comment before each group names its file. The Lean code was written with Claude (Anthropic).
+**Sources.** DICTO, *Held by Shape Alone* (paper #101), Zenodo, version 1, doi:10.5281/zenodo.24030329. Interlocking
+and the tetrahedron layer: Dyskin, Estrin, Kanel-Belov and Pasternak (2001, 2003); Admiral Caps and layer: DICTO (#47).
+Definitions and statements copied from the library by `scripts/mk_challenge.py` (data on one line, spaces removed).
+The Lean code was written with Claude (Anthropic).
 -/'''
 
 
 def build(solution):
     out = ["module", "", "public import Mathlib"]
     if solution:
-        out += ["public import Rec066.Admiral", "public import Rec066.Dyskin", "public import Rec066.Cubes"]
+        out += ["public import Rec066.Octet", "public import Rec066.Admiral", "public import Rec066.Dyskin",
+                "public import Rec066.Cubes"]
     out += ["", "@[expose] public section", "", HEADER, "", "namespace HeldByShape", ""]
     out += ["-- from ZPhi.lean", ""]
-    for n in ["ZP", "ZV", "gold", "ev", "evV"]:
+    for n in ["ZP", "ZV", "zpAdd", "zpNeg", "zpMul", "zvAdd", "zvNeg", "zvSmul", "gold", "ev", "evV"]:
         out += block(ZPHI, n) + [""]
     out += ["-- from Lock.lean", "section", "open Matrix", ""]
+
+    def thm(fname, n, args, libns):
+        return [statement(fname, n) + " := by", f"  exact {libns}.{n}{args}" if solution else "  sorry", ""]
+
     for n in ["Contact", "Admissible", "Locked", "SlideLocked", "Free", "SlideFree"]:
         out += block(LOCK, n) + [""]
-    for n, args in [("slideLocked_of_locked", " h"), ("free_of_slideFree", " h")]:
-        out.append(statement(LOCK, n) + " := by")
-        out.append(f"  exact Rec066.{n}{args}" if solution else "  sorry")
-        out.append("")
+    out += thm(LOCK, "slideLocked_of_locked", " h", "Rec066") + thm(LOCK, "free_of_slideFree", " h", "Rec066")
+    out += block(LOCK, "scaleData") + [""]
+    for n, args in [("locked_scale", " hk hm c cs"), ("slideLocked_scale", " hm c cs"), ("free_scale", " hk hm c cs"),
+                    ("slideFree_scale", " hm c cs")]:
+        out += thm(LOCK, n, args, "Rec066")
+    for n in ["Face", "contacts", "IsFace", "LiftsOut", "shiftF"]:
+        out += block(LOCK, n) + [""]
+    out += thm(LOCK, "slideFree_of_liftsOut", " h", "Rec066")
     out += ["end", "", "end HeldByShape", ""]
-    for fname, ns, libns, thms, exits in LAYERS:
-        out += [f"-- from {fname.split('/')[-1]}", f"namespace {ns}", "", "set_option maxRecDepth 100000", "set_option maxHeartbeats 0", ""]
+    out += ["-- from Octet.lean", "namespace HeldByShape.Octet", "", "open Matrix", "",
+            "set_option maxRecDepth 100000", "set_option maxHeartbeats 0", ""]
+    for n in ["Piece", "Piece.c", "Piece.side", "Piece.surf", "Piece.corners", "Piece.shift", "lv", "s111"]:
+        out += block(OCT, n) + [""]
+    for n in ["oc", "tu", "td"]:
+        out += compact(block(OCT, n)) + [""]
+    out += block(OCT, "cell") + [""]
+    for n in ["octet_faces", "octet_layer", "octet_shared", "octet_octahedra_locked", "octet_tetrahedra_lift"]:
+        out += thm(OCT, n, "", "Rec066.Octet")
+    out += ["end HeldByShape.Octet", ""]
+    for fname, ns, libns, thms, exits, exitthm in LAYERS:
+        out += [f"-- from {fname.split('/')[-1]}", f"namespace {ns}", "", "open Matrix", "",
+                "set_option maxRecDepth 100000", "set_option maxHeartbeats 0", ""]
         seen, exitp = [], []
         for t in thms:
             for p in pieces(fname, t):
@@ -133,16 +148,17 @@ def build(solution):
             out += compact(block(fname, f"c_p{p}")) + compact(block(fname, f"cs_p{p}"))
             if p in exitp:
                 out += compact(block(fname, f"faces_p{p}"))
+                if fname == ADM:
+                    out += compact(block(fname, f"base_p{p}"))
             out.append("")
         for t in thms:
-            out.append(statement(fname, t) + " := by")
-            out.append(f"  exact {libns}.{t}" if solution else "  sorry")
-            out.append("")
+            out += thm(fname, t, "", libns)
         for p in sorted(exitp, key=int):
-            t = f"p{p}_slideFree_allFaces"
-            out.append(statement(fname, t) + " := by")
-            out.append(f"  exact {libns}.{t}" if solution else "  sorry")
-            out.append("")
+            out += thm(fname, f"p{p}_slideFree_allFaces", "", libns)
+        if exitthm:
+            if fname == CUB:
+                out += block(fname, "bottom") + [""]
+            out += thm(fname, exitthm, "", libns)
         out += [f"end {ns}", ""]
     return "\n".join(out)
 

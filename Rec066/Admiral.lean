@@ -37,6 +37,10 @@ def faces_p012 : List Contact :=
    (((2, 3), (2, 3), (0, 0)), ((80, 80), (-40, -40), (-40, -40))),
    (((2, 3), (2, 3), (0, 0)), ((40, 40), (0, 0), (-40, -40))),
    (((2, 3), (2, 3), (0, 0)), ((60, 60), (-20, -20), (-20, -20)))]
+-- piece 012: its base (outward normal, corners)
+def base_p012 : Face :=
+  (((-2, -3), (-2, -3), (-2, -3)),
+   [((40, 40), (0, 0), (-40, -40)), ((40, 40), (-40, -40), (0, 0)), ((80, 80), (-40, -40), (-40, -40))])
 def u_p012 : ZV := ((-2, -3), (-2, -3), (-2, -3))
 theorem p012_slideFree : SlideFree c_p012 cs_p012 :=
   slideFree_of_chk c_p012 cs_p012 u_p012 (by decide +kernel)
@@ -277,6 +281,10 @@ def faces_p042 : List Contact :=
    (((2, 3), (2, 3), (0, 0)), ((120, 120), (-80, -80), (-40, -40))),
    (((2, 3), (2, 3), (0, 0)), ((80, 80), (-40, -40), (-40, -40))),
    (((2, 3), (2, 3), (0, 0)), ((100, 100), (-60, -60), (-20, -20)))]
+-- piece 042: its base (outward normal, corners)
+def base_p042 : Face :=
+  (((-2, -3), (-2, -3), (-2, -3)),
+   [((80, 80), (-40, -40), (-40, -40)), ((80, 80), (-80, -80), (0, 0)), ((120, 120), (-80, -80), (-40, -40))])
 def u_p042 : ZV := ((-2, -3), (-2, -3), (-2, -3))
 theorem p042_slideFree : SlideFree c_p042 cs_p042 :=
   slideFree_of_chk c_p042 cs_p042 u_p042 (by decide +kernel)
@@ -447,6 +455,10 @@ def faces_p050 : List Contact :=
    (((2, 3), (2, 3), (0, 0)), ((120, 120), (-40, -40), (-80, -80))),
    (((2, 3), (2, 3), (0, 0)), ((80, 80), (0, 0), (-80, -80))),
    (((2, 3), (2, 3), (0, 0)), ((100, 100), (-20, -20), (-60, -60)))]
+-- piece 050: its base (outward normal, corners)
+def base_p050 : Face :=
+  (((-2, -3), (-2, -3), (-2, -3)),
+   [((80, 80), (0, 0), (-80, -80)), ((80, 80), (-40, -40), (-40, -40)), ((120, 120), (-40, -40), (-80, -80))])
 def u_p050 : ZV := ((-2, -3), (-2, -3), (-2, -3))
 theorem p050_slideFree : SlideFree c_p050 cs_p050 :=
   slideFree_of_chk c_p050 cs_p050 u_p050 (by decide +kernel)
@@ -687,6 +699,10 @@ def faces_p057 : List Contact :=
    (((0, 0), (-2, -3), (-2, -3)), ((120, 120), (-40, -40), (0, 0))),
    (((0, 0), (-2, -3), (-2, -3)), ((100, 100), (-20, -20), (-20, -20))),
    (((0, 0), (-2, -3), (-2, -3)), ((120, 120), (0, 0), (-40, -40)))]
+-- piece 057: its base (outward normal, corners)
+def base_p057 : Face :=
+  (((2, 3), (2, 3), (2, 3)),
+   [((120, 120), (-40, -40), (0, 0)), ((80, 80), (0, 0), (0, 0)), ((120, 120), (0, 0), (-40, -40))])
 def u_p057 : ZV := ((2, 3), (2, 3), (2, 3))
 theorem p057_slideFree : SlideFree c_p057 cs_p057 :=
   slideFree_of_chk c_p057 cs_p057 u_p057 (by decide +kernel)
@@ -1786,5 +1802,11 @@ theorem icosahedra_locked : ∀ p ∈ ([(c_p058, cs_p058), (c_p069, cs_p069), (c
   · exact p058_locked
   · exact p069_locked
   · exact p099_locked
+
+/-- The 4 free face pyramids leave along the outward normal of their base, strictly away from every other face; the
+contact corners are among the corners of those faces. -/
+theorem face_pyramids_exit : ∀ p ∈ ([(c_p012, cs_p012, faces_p012, base_p012), (c_p042, cs_p042, faces_p042, base_p042), (c_p050, cs_p050, faces_p050, base_p050), (c_p057, cs_p057, faces_p057, base_p057)] : List (ZV × List Contact × List Contact × Face)), (∀ q ∈ p.2.1, q ∈ p.2.2.1) ∧ LiftsOut p.1 p.2.2.1 p.2.2.2 ∧ ∀ q ∈ p.2.2.1, evV p.2.2.2.1 ⬝ᵥ evV q.1 < 0 := by
+  simp only [List.mem_cons, List.not_mem_nil, or_false]
+  rintro p (rfl | rfl | rfl | rfl) <;> exact exit_of_chk (by decide +kernel)
 
 end Rec066.Admiral

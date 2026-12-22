@@ -168,4 +168,191 @@ theorem slideFree_of_chk (c : ZV) (cs : List Contact) (u : ZV) (h : chkSlideFree
     simp only [LinearMap.map_zero, LinearMap.zero_apply, add_zero]
     linarith
 
+/-! ## Invariance under scaling and translation -/
+
+/-- The data scaled: every contact corner by `k`, every normal by `m` (the centre is scaled by `k` too). -/
+def scaleData (k m : ZP) (cs : List Contact) : List Contact := cs.map (fun p => (zvSmul m p.1, zvSmul k p.2))
+
+lemma admissible_scale {k m : ZP} (hm : 0 < ev m) (c : ZV) (cs : List Contact) (v ω : Fin 3 → ℝ) :
+    Admissible (zvSmul k c) (scaleData k m cs) v ω ↔ Admissible c cs v (ev k • ω) := by
+  have hm' := hm
+  unfold Admissible scaleData
+  simp only [List.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
+  refine forall₂_congr fun p _ => ?_
+  have key : (v + ω ⨯₃ (evV (zvSmul k p.2) - evV (zvSmul k c))) ⬝ᵥ evV (zvSmul m p.1) =
+      ev m * ((v + (ev k • ω) ⨯₃ (evV p.2 - evV c)) ⬝ᵥ evV p.1) := by
+    simp only [evV_smul, dotProduct, Fin.sum_univ_three, cross_apply, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
+      smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+    ring
+  rw [key]
+  constructor
+  · intro h; by_contra hc; push Not at hc; nlinarith
+  · intro h; nlinarith
+
+/-- Locking is unchanged when the corners and the centre are scaled by `k > 0` and the normals by `m > 0` (`k`, `m`
+in `ℤ[φ]`). -/
+theorem locked_scale {k m : ZP} (hk : 0 < ev k) (hm : 0 < ev m) (c : ZV) (cs : List Contact) :
+    Locked (zvSmul k c) (scaleData k m cs) ↔ Locked c cs := by
+  have hk' := hk.ne'
+  constructor
+  · intro h v ω hA
+    have hA' : Admissible (zvSmul k c) (scaleData k m cs) v ((ev k)⁻¹ • ω) := by
+      rw [admissible_scale hm, smul_smul, mul_inv_cancel₀ hk', one_smul]; exact hA
+    obtain ⟨h1, h2⟩ := h v _ hA'
+    exact ⟨h1, (smul_eq_zero.mp h2).resolve_left (inv_ne_zero hk')⟩
+  · intro h v ω hA
+    obtain ⟨h1, h2⟩ := h v _ ((admissible_scale hm c cs v ω).mp hA)
+    exact ⟨h1, (smul_eq_zero.mp h2).resolve_left hk'⟩
+
+/-- Slide-locking is unchanged by the same scaling. -/
+theorem slideLocked_scale {k m : ZP} (hm : 0 < ev m) (c : ZV) (cs : List Contact) :
+    SlideLocked (zvSmul k c) (scaleData k m cs) ↔ SlideLocked c cs := by
+  unfold SlideLocked
+  refine forall_congr' fun v => ?_
+  rw [admissible_scale hm, smul_zero]
+
+/-- Freedom is unchanged by the same scaling. -/
+theorem free_scale {k m : ZP} (hk : 0 < ev k) (hm : 0 < ev m) (c : ZV) (cs : List Contact) :
+    Free (zvSmul k c) (scaleData k m cs) ↔ Free c cs := by
+  have hk' := hk.ne'
+  constructor
+  · rintro ⟨v, ω, hne, hA⟩
+    refine ⟨v, ev k • ω, ?_, (admissible_scale hm c cs v ω).mp hA⟩
+    rcases hne with h | h
+    · exact Or.inl h
+    · exact Or.inr (smul_ne_zero hk' h)
+  · rintro ⟨v, ω, hne, hA⟩
+    refine ⟨v, (ev k)⁻¹ • ω, ?_, ?_⟩
+    · rcases hne with h | h
+      · exact Or.inl h
+      · exact Or.inr (smul_ne_zero (inv_ne_zero hk') h)
+    · rw [admissible_scale hm, smul_smul, mul_inv_cancel₀ hk', one_smul]; exact hA
+
+/-- A nonzero admissible slide survives the same scaling. -/
+theorem slideFree_scale {k m : ZP} (hm : 0 < ev m) (c : ZV) (cs : List Contact) :
+    SlideFree (zvSmul k c) (scaleData k m cs) ↔ SlideFree c cs := by
+  unfold SlideFree
+  refine exists_congr fun v => and_congr_right fun _ => ?_
+  rw [admissible_scale hm, smul_zero]
+
+/-- The data translated by `t`. -/
+def shiftData (t : ZV) (cs : List Contact) : List Contact := cs.map (fun p => (p.1, zvAdd p.2 t))
+
+lemma admissible_shift (t c : ZV) (cs : List Contact) (v ω : Fin 3 → ℝ) :
+    Admissible (zvAdd c t) (shiftData t cs) v ω ↔ Admissible c cs v ω := by
+  unfold Admissible shiftData
+  simp only [List.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂, evV_add, add_sub_add_right_eq_sub]
+
+lemma locked_shift (t c : ZV) (cs : List Contact) : Locked (zvAdd c t) (shiftData t cs) ↔ Locked c cs := by
+  unfold Locked; simp only [admissible_shift]
+
+/-! ## Faces, and lifting a piece straight out through one of them -/
+
+/-- A face: its outward normal and its corners. -/
+abbrev Face := ZV × List ZV
+
+/-- The contact corners of whole faces: every corner of every face, with the face's normal. -/
+def contacts (fs : List Face) : List Contact := fs.flatMap (fun f => f.2.map (fun q => (f.1, q)))
+
+/-- `f` is a face of the convex piece with corners `ps` and centre `c`, outward normal `f.1`: at least 3 corners of
+the piece on one plane perpendicular to `f.1`, every corner on its inner side, the centre strictly inside. -/
+def IsFace (c : ZV) (ps : List ZV) (f : Face) : Prop :=
+  3 ≤ f.2.length ∧ ∀ a ∈ f.2, a ∈ ps ∧ evV f.1 ⬝ᵥ evV c < evV f.1 ⬝ᵥ evV a ∧
+    (∀ b ∈ f.2, evV f.1 ⬝ᵥ evV b = evV f.1 ⬝ᵥ evV a) ∧ ∀ q ∈ ps, evV f.1 ⬝ᵥ evV q ≤ evV f.1 ⬝ᵥ evV a
+
+/-- The piece lifts out through its face `b` (the corners: those of `b` and of `fs`): the slide along the outward
+normal of `b` is admissible at every listed contact corner. -/
+def LiftsOut (c : ZV) (fs : List Contact) (b : Face) : Prop :=
+  IsFace c (b.2 ++ fs.map Prod.snd) b ∧ Admissible c fs (evV b.1) 0
+
+lemma dot_ev (u v : ZV) : evV u ⬝ᵥ evV v = ev (zvDot u v) := by
+  simp [evV, zvDot, dotProduct, Fin.sum_univ_three]
+
+/-- The exact check of `IsFace`. -/
+def chkFace (c : ZV) (ps : List ZV) (f : Face) : Bool :=
+  decide (3 ≤ f.2.length) && f.2.all (fun a => ps.contains a && zpPos (zpSub (zvDot f.1 a) (zvDot f.1 c)) &&
+    f.2.all (fun b => decide (zvDot f.1 b = zvDot f.1 a)) && ps.all (fun q => zpNonneg (zpSub (zvDot f.1 a) (zvDot f.1 q))))
+
+theorem isFace_of_chk {c : ZV} {ps : List ZV} {f : Face} (h : chkFace c ps f = true) : IsFace c ps f := by
+  simp only [chkFace, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.contains_iff_mem] at h
+  obtain ⟨hl, h⟩ := h
+  refine ⟨hl, fun a ha => ?_⟩
+  obtain ⟨⟨⟨hm, hp⟩, he⟩, hq⟩ := h a ha
+  refine ⟨hm, ?_, fun b hb => ?_, fun q hq' => ?_⟩
+  · have := ev_pos hp; rw [ev_sub] at this; rw [dot_ev, dot_ev]; linarith
+  · rw [dot_ev, dot_ev, he b hb]
+  · have := ev_nonneg (hq q hq'); rw [ev_sub] at this; rw [dot_ev, dot_ev]; linarith
+
+lemma admissible_slide_of_chk {c u : ZV} {fs : List Contact}
+    (h : ∀ p ∈ fs, zpNonneg (zpNeg (zvDot u p.1)) = true) : Admissible c fs (evV u) 0 := by
+  intro p hp
+  have := ev_nonneg (h p hp); rw [ev_neg] at this
+  simp only [LinearMap.map_zero, LinearMap.zero_apply, add_zero]
+  rw [dot_ev]; linarith
+
+lemma away_of_chk {u : ZV} {fs : List Contact} (h : ∀ p ∈ fs, zpPos (zpNeg (zvDot u p.1)) = true) :
+    ∀ p ∈ fs, evV u ⬝ᵥ evV p.1 < 0 := by
+  intro p hp
+  have := ev_pos (h p hp); rw [ev_neg] at this
+  rw [dot_ev]; linarith
+
+/-- A piece that lifts out is slide-free. -/
+theorem slideFree_of_liftsOut {c : ZV} {fs : List Contact} {b : Face} (h : LiftsOut c fs b) : SlideFree c fs := by
+  refine ⟨evV b.1, ?_, h.2⟩
+  intro h0
+  obtain ⟨hl, hb⟩ := h.1
+  obtain ⟨a, ha⟩ : ∃ a, a ∈ b.2 := List.exists_mem_of_length_pos (by omega)
+  have := (hb a ha).2.1
+  rw [h0, zero_dotProduct, zero_dotProduct] at this
+  exact lt_irrefl _ this
+
+/-- A face translated by `t`. -/
+def shiftF (t : ZV) (f : Face) : Face := (f.1, f.2.map (fun q => zvAdd q t))
+
+lemma contacts_shift (t : ZV) (fs : List Face) : contacts (fs.map (shiftF t)) = shiftData t (contacts fs) := by
+  simp [contacts, shiftF, shiftData, List.map_flatMap, List.flatMap_map, Function.comp_def]
+
+lemma dot_add (u a t : ZV) : evV u ⬝ᵥ evV (zvAdd a t) = evV u ⬝ᵥ evV a + evV u ⬝ᵥ evV t := by
+  rw [evV_add, dotProduct_add]
+
+lemma isFace_shift {t c : ZV} {ps : List ZV} {f : Face} (h : IsFace c ps f) :
+    IsFace (zvAdd c t) (ps.map (fun q => zvAdd q t)) (shiftF t f) := by
+  obtain ⟨hl, h⟩ := h
+  refine ⟨by simpa [shiftF] using hl, ?_⟩
+  simp only [shiftF, List.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂, dot_add]
+  intro a ha
+  obtain ⟨hm, hc, he, hq⟩ := h a ha
+  exact ⟨⟨a, hm, rfl⟩, by linarith, fun b hb => by rw [he b hb], fun q hq' => by linarith [hq q hq']⟩
+
+lemma liftsOut_shift {t c : ZV} {fs : List Face} {b : Face} (h : LiftsOut c (contacts fs) b) :
+    LiftsOut (zvAdd c t) (contacts (fs.map (shiftF t))) (shiftF t b) := by
+  rw [contacts_shift]
+  refine ⟨?_, (admissible_shift t c _ _ _).mpr h.2⟩
+  have e : (shiftF t b).2 ++ (shiftData t (contacts fs)).map Prod.snd =
+      (b.2 ++ (contacts fs).map Prod.snd).map (fun q => zvAdd q t) := by
+    simp [shiftF, shiftData, List.map_append, Function.comp_def]
+  rw [e]; exact isFace_shift h.1
+
+/-- The exact check of an exit through the face `b`, moving strictly away from every listed face corner. -/
+def chkExit (c : ZV) (cs fs : List Contact) (b : Face) : Bool :=
+  cs.all (fun q => fs.contains q) && chkFace c (b.2 ++ fs.map Prod.snd) b && fs.all (fun p => zpPos (zpNeg (zvDot b.1 p.1)))
+
+theorem exit_of_chk {c : ZV} {cs fs : List Contact} {b : Face} (h : chkExit c cs fs b = true) :
+    (∀ q ∈ cs, q ∈ fs) ∧ LiftsOut c fs b ∧ ∀ q ∈ fs, evV b.1 ⬝ᵥ evV q.1 < 0 := by
+  simp only [chkExit, Bool.and_eq_true, List.all_eq_true, List.contains_iff_mem] at h
+  obtain ⟨⟨h1, h2⟩, h3⟩ := h
+  refine ⟨h1, ⟨isFace_of_chk h2, admissible_slide_of_chk fun p hp => ?_⟩, away_of_chk h3⟩
+  simp only [zpNonneg, Bool.or_eq_true, decide_eq_true_eq]; exact Or.inr (h3 p hp)
+
+/-- The exact check of an exit through the face `b` (the slide admissible, not necessarily strictly away). -/
+def chkExitW (c : ZV) (cs fs : List Contact) (b : Face) : Bool :=
+  cs.all (fun q => fs.contains q) && chkFace c (b.2 ++ fs.map Prod.snd) b &&
+    fs.all (fun p => zpNonneg (zpNeg (zvDot b.1 p.1)))
+
+theorem exitW_of_chk {c : ZV} {cs fs : List Contact} {b : Face} (h : chkExitW c cs fs b = true) :
+    (∀ q ∈ cs, q ∈ fs) ∧ LiftsOut c fs b := by
+  simp only [chkExitW, Bool.and_eq_true, List.all_eq_true, List.contains_iff_mem] at h
+  obtain ⟨⟨h1, h2⟩, h3⟩ := h
+  exact ⟨h1, isFace_of_chk h2, admissible_slide_of_chk h3⟩
+
 end Rec066

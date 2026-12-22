@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+public import Rec066.Octet
 public import Rec066.Admiral
 public import Rec066.Dyskin
 public import Rec066.Cubes
@@ -8,34 +9,26 @@ public import Rec066.Cubes
 @[expose] public section
 
 /-!
-# Held by Shape Alone, Proposition 2: the Admiral layer locks, checked by exact Farkas certificates
+# Held by Shape Alone, Propositions 1 and 2: the octet's mixed (111) layer and the Admiral layer
 
-**Informal statement.** A piece of a layer, with reference point `c`, touches neighbours that are held fixed. Each
-contact corner is a pair `(n, q)`: the outward normal `n` of the piece's face and one corner `q` of the contact polygon
-(the exact overlap of the two touching faces). A first-order motion of the piece, velocity `v` and turning rate `ω`, is
-admissible (`Admissible`) when `(v + ω × (q − c)) · n ≤ 0` at every contact corner. The piece is locked (`Locked`) when
-only `v = ω = 0` is admissible, slide-locked (`SlideLocked`) when only `v = 0` is admissible with `ω = 0`, free (`Free`)
-when some nonzero motion is admissible, slide-free (`SlideFree`) when some nonzero slide is. All coordinates are exact in
-`ℤ[φ]` (`(a, b)` is `a + bφ`, `ev`, `evV`).
+**Informal statement.** A piece with centre `c` touches fixed neighbours; each contact corner `(n, q)` is the outward
+normal `n` of its face and a corner `q` of the contact polygon. A motion `(v, ω)` is admissible when
+`(v + ω × (q − c)) · n ≤ 0` at every contact corner; `Locked`: only zero is admissible; `SlideFree`: a nonzero slide is;
+`LiftsOut`: the slide along the outward normal of a face `b` of the piece is admissible. Coordinates are exact in `ℤ[φ]`.
 
-1. `Admiral.admiral_caps_locked`: the 21 interior Admiral Caps of the Admiral layer of #47 are locked.
-2. `Admiral.icosahedra_locked`: its 3 icosahedra are locked.
-3. `Admiral.face_pyramids_locked`: 18 of its face pyramids are locked.
-4. `Admiral.face_pyramids_free`: the other 4 tested face pyramids are slide-free; `p012_slideFree_allFaces`,
-   `p042_…`, `p050_…`, `p057_…`: each has a nonzero slide that presses into none of its faces except its base.
-5. Calibration: `Dyskin.dyskin_tetrahedra_locked` (21 interior blocks of the tetrahedron layer of Dyskin et al.
-   locked) and `Cubes.cubes_free` (12 upright cubes slide-free; with the all-faces exit theorems).
-6. `slideLocked_of_locked`, `free_of_slideFree`: locked pieces are slide-locked and slide-free pieces are free, so
-   slides alone and slides with twists give the same counts.
+1. Proposition 1 (`Octet`: translates of an octahedron and two tetrahedra in one (111) layer, every side face a whole
+   face of a neighbour): `octet_octahedra_locked`, `octet_tetrahedra_lift` (out through the surface face, `u · m < 0`).
+2. Proposition 2 (Admiral layer of #47): `admiral_caps_locked` (21), `icosahedra_locked` (3), `face_pyramids_locked`
+   (18), `face_pyramids_free` (4) and `face_pyramids_exit` (along the outward normal of the base, `u · m < 0`).
+3. Calibration: `dyskin_tetrahedra_locked` (21 blocks of Dyskin et al.), `cubes_free` and `cubes_exit` (12 cubes).
+4. Slides alone and with twists give the same counts; scaling by `k, m > 0` changes nothing (`locked_scale`, …).
 
-The Admiral data are 80 times the exact frame of the study, the cubes 2 times, the Dyskin layer 1 time.
+Data: Admiral 80 times the study's frame, cubes and octet 2 times, Dyskin 1 time.
 
-**Sources.** DICTO, *Held by Shape Alone: the Octet's Mixed Layer and the Admiral Layer* (paper #101), Zenodo,
-version 1, doi:10.5281/zenodo.24030329: Proposition 2 and its calibration. Topological interlocking and the
-tetrahedron layer are those of Dyskin, Estrin, Kanel-Belov and Pasternak (2001, 2003); the Admiral Caps and the
-Admiral layer are DICTO's (#47). The locking proofs are Farkas certificates. Every definition and statement is copied
-character for character from the Lean library by `scripts/mk_challenge.py` (the exact data on one line each, spaces
-removed); the comment before each group names its file. The Lean code was written with Claude (Anthropic).
+**Sources.** DICTO, *Held by Shape Alone* (paper #101), Zenodo, version 1, doi:10.5281/zenodo.24030329. Interlocking
+and the tetrahedron layer: Dyskin, Estrin, Kanel-Belov and Pasternak (2001, 2003); Admiral Caps and layer: DICTO (#47).
+Definitions and statements copied from the library by `scripts/mk_challenge.py` (data on one line, spaces removed).
+The Lean code was written with Claude (Anthropic).
 -/
 
 namespace HeldByShape
@@ -47,6 +40,18 @@ abbrev ZP := ℤ × ℤ
 
 /-- A vector with entries in `ℤ[φ]`. -/
 abbrev ZV := ZP × ZP × ZP
+
+def zpAdd (x y : ZP) : ZP := (x.1 + y.1, x.2 + y.2)
+
+def zpNeg (x : ZP) : ZP := (-x.1, -x.2)
+
+def zpMul (x y : ZP) : ZP := (x.1 * y.1 + x.2 * y.2, x.1 * y.2 + x.2 * y.1 + x.2 * y.2)
+
+def zvAdd (u v : ZV) : ZV := (zpAdd u.1 v.1, zpAdd u.2.1 v.2.1, zpAdd u.2.2 v.2.2)
+
+def zvNeg (u : ZV) : ZV := (zpNeg u.1, zpNeg u.2.1, zpNeg u.2.2)
+
+def zvSmul (c : ZP) (u : ZV) : ZV := (zpMul c u.1, zpMul c u.2.1, zpMul c u.2.2)
 
 /-- The golden ratio. -/
 noncomputable def gold : ℝ := (1 + Real.sqrt 5) / 2
@@ -86,12 +91,136 @@ lemma slideLocked_of_locked {c : ZV} {cs : List Contact} (h : Locked c cs) : Sli
 lemma free_of_slideFree {c : ZV} {cs : List Contact} (h : SlideFree c cs) : Free c cs := by
   exact Rec066.free_of_slideFree h
 
+/-- The data scaled: every contact corner by `k`, every normal by `m` (the centre is scaled by `k` too). -/
+def scaleData (k m : ZP) (cs : List Contact) : List Contact := cs.map (fun p => (zvSmul m p.1, zvSmul k p.2))
+
+/-- Locking is unchanged when the corners and the centre are scaled by `k > 0` and the normals by `m > 0` (`k`, `m`
+in `ℤ[φ]`). -/
+theorem locked_scale {k m : ZP} (hk : 0 < ev k) (hm : 0 < ev m) (c : ZV) (cs : List Contact) :
+    Locked (zvSmul k c) (scaleData k m cs) ↔ Locked c cs := by
+  exact Rec066.locked_scale hk hm c cs
+
+/-- Slide-locking is unchanged by the same scaling. -/
+theorem slideLocked_scale {k m : ZP} (hm : 0 < ev m) (c : ZV) (cs : List Contact) :
+    SlideLocked (zvSmul k c) (scaleData k m cs) ↔ SlideLocked c cs := by
+  exact Rec066.slideLocked_scale hm c cs
+
+/-- Freedom is unchanged by the same scaling. -/
+theorem free_scale {k m : ZP} (hk : 0 < ev k) (hm : 0 < ev m) (c : ZV) (cs : List Contact) :
+    Free (zvSmul k c) (scaleData k m cs) ↔ Free c cs := by
+  exact Rec066.free_scale hk hm c cs
+
+/-- A nonzero admissible slide survives the same scaling. -/
+theorem slideFree_scale {k m : ZP} (hm : 0 < ev m) (c : ZV) (cs : List Contact) :
+    SlideFree (zvSmul k c) (scaleData k m cs) ↔ SlideFree c cs := by
+  exact Rec066.slideFree_scale hm c cs
+
+/-- A face: its outward normal and its corners. -/
+abbrev Face := ZV × List ZV
+
+/-- The contact corners of whole faces: every corner of every face, with the face's normal. -/
+def contacts (fs : List Face) : List Contact := fs.flatMap (fun f => f.2.map (fun q => (f.1, q)))
+
+/-- `f` is a face of the convex piece with corners `ps` and centre `c`, outward normal `f.1`: at least 3 corners of
+the piece on one plane perpendicular to `f.1`, every corner on its inner side, the centre strictly inside. -/
+def IsFace (c : ZV) (ps : List ZV) (f : Face) : Prop :=
+  3 ≤ f.2.length ∧ ∀ a ∈ f.2, a ∈ ps ∧ evV f.1 ⬝ᵥ evV c < evV f.1 ⬝ᵥ evV a ∧
+    (∀ b ∈ f.2, evV f.1 ⬝ᵥ evV b = evV f.1 ⬝ᵥ evV a) ∧ ∀ q ∈ ps, evV f.1 ⬝ᵥ evV q ≤ evV f.1 ⬝ᵥ evV a
+
+/-- The piece lifts out through its face `b` (the corners: those of `b` and of `fs`): the slide along the outward
+normal of `b` is admissible at every listed contact corner. -/
+def LiftsOut (c : ZV) (fs : List Contact) (b : Face) : Prop :=
+  IsFace c (b.2 ++ fs.map Prod.snd) b ∧ Admissible c fs (evV b.1) 0
+
+/-- A face translated by `t`. -/
+def shiftF (t : ZV) (f : Face) : Face := (f.1, f.2.map (fun q => zvAdd q t))
+
+/-- A piece that lifts out is slide-free. -/
+theorem slideFree_of_liftsOut {c : ZV} {fs : List Contact} {b : Face} (h : LiftsOut c fs b) : SlideFree c fs := by
+  exact Rec066.slideFree_of_liftsOut h
+
 end
 
 end HeldByShape
 
+-- from Octet.lean
+namespace HeldByShape.Octet
+
+open Matrix
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+
+/-- A piece of the layer: its centre `c`, its side faces `side` and its faces on the layer's surface `surf`. -/
+abbrev Piece := ZV × List Face × List Face
+
+/-- The centre of a piece. -/
+def Piece.c (P : Piece) : ZV := P.1
+
+/-- The side faces of a piece. -/
+def Piece.side (P : Piece) : List Face := P.2.1
+
+/-- The faces of a piece on the layer's surface. -/
+def Piece.surf (P : Piece) : List Face := P.2.2
+
+/-- The corners of a piece (with repetitions): the corners of its faces. -/
+def Piece.corners (P : Piece) : List ZV := (P.side ++ P.surf).flatMap Prod.snd
+
+/-- The piece translated by `t`. -/
+def Piece.shift (t : ZV) (P : Piece) : Piece := ⟨zvAdd P.c t, P.side.map (shiftF t), P.surf.map (shiftF t)⟩
+
+/-- The translations of the layer: `a (2, -2, 0) + b (0, 2, -2)`. -/
+def lv (a b : ℤ) : ZV := ((2 * a, 0), (2 * b - 2 * a, 0), (-2 * b, 0))
+
+/-- The normal `(1, 1, 1)` of the layer's planes. -/
+def s111 : ZV := ((1, 0), (1, 0), (1, 0))
+
+/-- The octahedron: six side faces, and its faces on the planes `x + y + z = 2` and `x + y + z = -2`. -/
+def oc : Piece := ⟨((0,0),(0,0),(0,0)),[(((1,0),(1,0),(-1,0)),[((2,0),(0,0),(0,0)),((0,0),(2,0),(0,0)),((0,0),(0,0),(-2,0))]),(((1,0),(-1,0),(1,0)),[((2,0),(0,0),(0,0)),((0,0),(-2,0),(0,0)),((0,0),(0,0),(2,0))]),(((1,0),(-1,0),(-1,0)),[((2,0),(0,0),(0,0)),((0,0),(-2,0),(0,0)),((0,0),(0,0),(-2,0))]),(((-1,0),(1,0),(1,0)),[((-2,0),(0,0),(0,0)),((0,0),(2,0),(0,0)),((0,0),(0,0),(2,0))]),(((-1,0),(1,0),(-1,0)),[((-2,0),(0,0),(0,0)),((0,0),(2,0),(0,0)),((0,0),(0,0),(-2,0))]),(((-1,0),(-1,0),(1,0)),[((-2,0),(0,0),(0,0)),((0,0),(-2,0),(0,0)),((0,0),(0,0),(2,0))])],[(((1,0),(1,0),(1,0)),[((2,0),(0,0),(0,0)),((0,0),(2,0),(0,0)),((0,0),(0,0),(2,0))]),(((-1,0),(-1,0),(-1,0)),[((-2,0),(0,0),(0,0)),((0,0),(-2,0),(0,0)),((0,0),(0,0),(-2,0))])]⟩
+
+/-- The tetrahedron with a face on the upper plane and the opposite corner on the lower. -/
+def tu : Piece := ⟨((1,0),(1,0),(-1,0)),[(((-1,0),(-1,0),(1,0)),[((2,0),(0,0),(0,0)),((0,0),(2,0),(0,0)),((0,0),(0,0),(-2,0))]),(((1,0),(-1,0),(-1,0)),[((2,0),(0,0),(0,0)),((2,0),(2,0),(-2,0)),((0,0),(0,0),(-2,0))]),(((-1,0),(1,0),(-1,0)),[((0,0),(2,0),(0,0)),((2,0),(2,0),(-2,0)),((0,0),(0,0),(-2,0))])],[(((1,0),(1,0),(1,0)),[((2,0),(0,0),(0,0)),((0,0),(2,0),(0,0)),((2,0),(2,0),(-2,0))])]⟩
+
+/-- The tetrahedron with a face on the lower plane and the opposite corner on the upper. -/
+def td : Piece := ⟨((-1,0),(-1,0),(1,0)),[(((1,0),(1,0),(-1,0)),[((-2,0),(0,0),(0,0)),((0,0),(-2,0),(0,0)),((0,0),(0,0),(2,0))]),(((-1,0),(1,0),(1,0)),[((-2,0),(0,0),(0,0)),((-2,0),(-2,0),(2,0)),((0,0),(0,0),(2,0))]),(((1,0),(-1,0),(1,0)),[((0,0),(-2,0),(0,0)),((-2,0),(-2,0),(2,0)),((0,0),(0,0),(2,0))])],[(((-1,0),(-1,0),(-1,0)),[((-2,0),(0,0),(0,0)),((0,0),(-2,0),(0,0)),((-2,0),(-2,0),(2,0))])]⟩
+
+/-- The three pieces whose translates by `lv a b` make the layer. -/
+def cell : List Piece := [oc, tu, td]
+
+/-- Every listed face of every piece is a face of the piece, with outward normal. -/
+theorem octet_faces : ∀ P ∈ cell, ∀ f ∈ P.side ++ P.surf, IsFace P.c P.corners f := by
+  exact Rec066.Octet.octet_faces
+
+/-- A single (111) layer: every corner of every piece lies between the planes `x + y + z = ±2`, every surface face lies
+on one of them, and the translations keep the planes. -/
+theorem octet_layer : (∀ P ∈ cell, (∀ q ∈ P.corners, -2 ≤ evV s111 ⬝ᵥ evV q ∧ evV s111 ⬝ᵥ evV q ≤ 2) ∧
+    ∀ f ∈ P.surf, (∀ q ∈ f.2, evV s111 ⬝ᵥ evV q = 2) ∨ (∀ q ∈ f.2, evV s111 ⬝ᵥ evV q = -2)) ∧
+    ∀ a b : ℤ, evV s111 ⬝ᵥ evV (lv a b) = 0 := by
+  exact Rec066.Octet.octet_layer
+
+/-- Every side face of every piece is a whole face of a neighbouring piece of the layer (a translate of a piece of the
+cell), with the opposite normal and the same corners. -/
+theorem octet_shared : ∀ P ∈ cell, ∀ f ∈ P.side, ∃ a ∈ [-1, 0, 1], ∃ b ∈ [-1, 0, 1], ∃ Q ∈ cell,
+    ∃ g ∈ (Q.shift (lv a b)).side, g.1 = zvNeg f.1 ∧ (∀ q ∈ g.2, q ∈ f.2) ∧ ∀ q ∈ f.2, q ∈ g.2 := by
+  exact Rec066.Octet.octet_shared
+
+/-- Proposition 1: every octahedron of the layer is locked against slides and twists. -/
+theorem octet_octahedra_locked : ∀ a b : ℤ, Locked (oc.shift (lv a b)).c (contacts (oc.shift (lv a b)).side) := by
+  exact Rec066.Octet.octet_octahedra_locked
+
+/-- Proposition 1: every tetrahedron lifts straight out through its face on the layer's surface, moving strictly away
+from every neighbour (`u · m < 0`). -/
+theorem octet_tetrahedra_lift : ∀ P ∈ [tu, td], ∀ a b : ℤ, ∀ f ∈ (P.shift (lv a b)).surf,
+    LiftsOut (P.shift (lv a b)).c (contacts (P.shift (lv a b)).side) f ∧
+    ∀ p ∈ contacts (P.shift (lv a b)).side, evV f.1 ⬝ᵥ evV p.1 < 0 := by
+  exact Rec066.Octet.octet_tetrahedra_lift
+
+end HeldByShape.Octet
+
 -- from Admiral.lean
 namespace HeldByShape.Admiral
+
+open Matrix
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
@@ -99,7 +228,8 @@ set_option maxHeartbeats 0
 def c_p012 : ZV := ((55,55),(-25,-25),(-25,-25))
 def cs_p012 : List Contact := [(((0,0),(2,3),(2,3)),((40,40),(0,0),(-40,-40))),(((0,0),(2,3),(2,3)),((40,40),(-40,-40),(0,0))),(((0,0),(2,3),(2,3)),((60,60),(-20,-20),(-20,-20))),(((2,3),(0,0),(2,3)),((60,60),(-20,-20),(-20,-20))),(((2,3),(0,0),(2,3)),((40,40),(-40,-40),(0,0))),(((2,3),(0,0),(2,3)),((80,80),(-40,-40),(-40,-40))),(((2,3),(2,3),(0,0)),((80,80),(-40,-40),(-40,-40))),(((2,3),(2,3),(0,0)),((40,40),(0,0),(-40,-40))),(((2,3),(2,3),(0,0)),((60,60),(-20,-20),(-20,-20)))]
 /-- every corner of every face of the piece except its face on the layer surface -/
-def faces_p012 : List Contact := [(((0,0),(2,3),(2,3)),((40,40),(0,0),(-40,-40))),(((0,0),(2,3),(2,3)),((40,40),(-40,-40),(0,0))),(((0,0),(2,3),(2,3)),((60,60),(-20,-20),(-20,-20))),(((2,3),(0,0),(2,3)),((60,60),(-20,-20),(-20,-20))),(((2,3),(0,0),(2,3)),((40,40),(-40,-40),(0,0))),(((2,3),(0,0),(2,3)),((80,80),(-40,-40),(-40,-40))),(((2,3),(2,3),(0,0)),((80,80),(-40,-40),(-40,-40))),(((2,3),(2,3),(0,0)),((40,40),(0,0),(-40,-40))),(((2,3),(2,3),(0,0)),((60,60),(-20,-20),(-20,-20)))]
+def faces_p012 : List Contact := [(((0,0),(2,3),(2,3)),((40,40),(0,0),(-40,-40))),(((0,0),(2,3),(2,3)),((40,40),(-40,-40),(0,0))),(((0,0),(2,3),(2,3)),((60,60),(-20,-20),(-20,-20))),(((2,3),(0,0),(2,3)),((60,60),(-20,-20),(-20,-20))),(((2,3),(0,0),(2,3)),((40,40),(-40,-40),(0,0))),(((2,3),(0,0),(2,3)),((80,80),(-40,-40),(-40,-40))),(((2,3),(2,3),(0,0)),((80,80),(-40,-40),(-40,-40))),(((2,3),(2,3),(0,0)),((40,40),(0,0),(-40,-40))),(((2,3),(2,3),(0,0)),((60,60),(-20,-20),(-20,-20)))]--piece012:itsbase(outwardnormal,corners)
+def base_p012 : Face := (((-2,-3),(-2,-3),(-2,-3)),[((40,40),(0,0),(-40,-40)),((40,40),(-40,-40),(0,0)),((80,80),(-40,-40),(-40,-40))])
 
 def c_p013 : ZV := ((55,55),(-15,-15),(-15,-15))
 def cs_p013 : List Contact := [(((0,0),(-2,-3),(-2,-3)),((60,60),(-20,-20),(-20,-20))),(((0,0),(-2,-3),(-2,-3)),((40,40),(-40,-40),(0,0))),(((0,0),(-2,-3),(-2,-3)),((40,40),(0,0),(-40,-40))),(((2,3),(-2,-3),(0,0)),((80,80),(0,0),(0,0))),(((2,3),(-2,-3),(0,0)),((40,40),(-40,-40),(0,0))),(((2,3),(-2,-3),(0,0)),((60,60),(-20,-20),(-20,-20))),(((2,3),(0,0),(-2,-3)),((60,60),(-20,-20),(-20,-20))),(((2,3),(0,0),(-2,-3)),((40,40),(0,0),(-40,-40))),(((2,3),(0,0),(-2,-3)),((80,80),(0,0),(0,0))),(((-2,-3),(2,3),(2,3)),((40,80),(0,0),(-40,0))),(((-2,-3),(2,3),(2,3)),((40,40),(-40,0),(0,-40))),(((-2,-3),(2,3),(2,3)),((80,40),(0,-40),(0,0))),(((-2,-3),(2,3),(2,3)),((80,80),(0,0),(0,0))),(((-2,-3),(2,3),(2,3)),((40,40),(-40,-40),(0,0))),(((-2,-3),(2,3),(2,3)),((40,40),(0,0),(-40,-40)))]
@@ -122,7 +252,8 @@ def cs_p029 : List Contact := [(((0,1),(0,-1),(0,-1)),((40,80),(0,0),(-40,0))),(
 def c_p042 : ZV := ((95,95),(-65,-65),(-25,-25))
 def cs_p042 : List Contact := [(((0,0),(2,3),(2,3)),((80,80),(-40,-40),(-40,-40))),(((0,0),(2,3),(2,3)),((80,80),(-80,-80),(0,0))),(((0,0),(2,3),(2,3)),((100,100),(-60,-60),(-20,-20))),(((2,3),(0,0),(2,3)),((100,100),(-60,-60),(-20,-20))),(((2,3),(0,0),(2,3)),((80,80),(-80,-80),(0,0))),(((2,3),(0,0),(2,3)),((120,120),(-80,-80),(-40,-40))),(((2,3),(2,3),(0,0)),((120,120),(-80,-80),(-40,-40))),(((2,3),(2,3),(0,0)),((80,80),(-40,-40),(-40,-40))),(((2,3),(2,3),(0,0)),((100,100),(-60,-60),(-20,-20)))]
 /-- every corner of every face of the piece except its face on the layer surface -/
-def faces_p042 : List Contact := [(((0,0),(2,3),(2,3)),((80,80),(-40,-40),(-40,-40))),(((0,0),(2,3),(2,3)),((80,80),(-80,-80),(0,0))),(((0,0),(2,3),(2,3)),((100,100),(-60,-60),(-20,-20))),(((2,3),(0,0),(2,3)),((100,100),(-60,-60),(-20,-20))),(((2,3),(0,0),(2,3)),((80,80),(-80,-80),(0,0))),(((2,3),(0,0),(2,3)),((120,120),(-80,-80),(-40,-40))),(((2,3),(2,3),(0,0)),((120,120),(-80,-80),(-40,-40))),(((2,3),(2,3),(0,0)),((80,80),(-40,-40),(-40,-40))),(((2,3),(2,3),(0,0)),((100,100),(-60,-60),(-20,-20)))]
+def faces_p042 : List Contact := [(((0,0),(2,3),(2,3)),((80,80),(-40,-40),(-40,-40))),(((0,0),(2,3),(2,3)),((80,80),(-80,-80),(0,0))),(((0,0),(2,3),(2,3)),((100,100),(-60,-60),(-20,-20))),(((2,3),(0,0),(2,3)),((100,100),(-60,-60),(-20,-20))),(((2,3),(0,0),(2,3)),((80,80),(-80,-80),(0,0))),(((2,3),(0,0),(2,3)),((120,120),(-80,-80),(-40,-40))),(((2,3),(2,3),(0,0)),((120,120),(-80,-80),(-40,-40))),(((2,3),(2,3),(0,0)),((80,80),(-40,-40),(-40,-40))),(((2,3),(2,3),(0,0)),((100,100),(-60,-60),(-20,-20)))]--piece042:itsbase(outwardnormal,corners)
+def base_p042 : Face := (((-2,-3),(-2,-3),(-2,-3)),[((80,80),(-40,-40),(-40,-40)),((80,80),(-80,-80),(0,0)),((120,120),(-80,-80),(-40,-40))])
 
 def c_p043 : ZV := ((95,95),(-55,-55),(-15,-15))
 def cs_p043 : List Contact := [(((0,0),(-2,-3),(-2,-3)),((100,100),(-60,-60),(-20,-20))),(((0,0),(-2,-3),(-2,-3)),((80,80),(-80,-80),(0,0))),(((0,0),(-2,-3),(-2,-3)),((80,80),(-40,-40),(-40,-40))),(((2,3),(-2,-3),(0,0)),((120,120),(-40,-40),(0,0))),(((2,3),(-2,-3),(0,0)),((80,80),(-80,-80),(0,0))),(((2,3),(-2,-3),(0,0)),((100,100),(-60,-60),(-20,-20))),(((2,3),(0,0),(-2,-3)),((100,100),(-60,-60),(-20,-20))),(((2,3),(0,0),(-2,-3)),((80,80),(-40,-40),(-40,-40))),(((2,3),(0,0),(-2,-3)),((120,120),(-40,-40),(0,0))),(((-2,-3),(2,3),(2,3)),((80,120),(-40,-40),(-40,0))),(((-2,-3),(2,3),(2,3)),((80,80),(-80,-40),(0,-40))),(((-2,-3),(2,3),(2,3)),((120,80),(-40,-80),(0,0))),(((-2,-3),(2,3),(2,3)),((120,120),(-40,-40),(0,0))),(((-2,-3),(2,3),(2,3)),((80,80),(-80,-80),(0,0))),(((-2,-3),(2,3),(2,3)),((80,80),(-40,-40),(-40,-40)))]
@@ -139,7 +270,8 @@ def cs_p047 : List Contact := [(((0,0),(-2,-3),(2,3)),((100,100),(-60,-60),(20,2
 def c_p050 : ZV := ((95,95),(-25,-25),(-65,-65))
 def cs_p050 : List Contact := [(((0,0),(2,3),(2,3)),((80,80),(0,0),(-80,-80))),(((0,0),(2,3),(2,3)),((80,80),(-40,-40),(-40,-40))),(((0,0),(2,3),(2,3)),((100,100),(-20,-20),(-60,-60))),(((2,3),(0,0),(2,3)),((100,100),(-20,-20),(-60,-60))),(((2,3),(0,0),(2,3)),((80,80),(-40,-40),(-40,-40))),(((2,3),(0,0),(2,3)),((120,120),(-40,-40),(-80,-80))),(((2,3),(2,3),(0,0)),((120,120),(-40,-40),(-80,-80))),(((2,3),(2,3),(0,0)),((80,80),(0,0),(-80,-80))),(((2,3),(2,3),(0,0)),((100,100),(-20,-20),(-60,-60)))]
 /-- every corner of every face of the piece except its face on the layer surface -/
-def faces_p050 : List Contact := [(((0,0),(2,3),(2,3)),((80,80),(0,0),(-80,-80))),(((0,0),(2,3),(2,3)),((80,80),(-40,-40),(-40,-40))),(((0,0),(2,3),(2,3)),((100,100),(-20,-20),(-60,-60))),(((2,3),(0,0),(2,3)),((100,100),(-20,-20),(-60,-60))),(((2,3),(0,0),(2,3)),((80,80),(-40,-40),(-40,-40))),(((2,3),(0,0),(2,3)),((120,120),(-40,-40),(-80,-80))),(((2,3),(2,3),(0,0)),((120,120),(-40,-40),(-80,-80))),(((2,3),(2,3),(0,0)),((80,80),(0,0),(-80,-80))),(((2,3),(2,3),(0,0)),((100,100),(-20,-20),(-60,-60)))]
+def faces_p050 : List Contact := [(((0,0),(2,3),(2,3)),((80,80),(0,0),(-80,-80))),(((0,0),(2,3),(2,3)),((80,80),(-40,-40),(-40,-40))),(((0,0),(2,3),(2,3)),((100,100),(-20,-20),(-60,-60))),(((2,3),(0,0),(2,3)),((100,100),(-20,-20),(-60,-60))),(((2,3),(0,0),(2,3)),((80,80),(-40,-40),(-40,-40))),(((2,3),(0,0),(2,3)),((120,120),(-40,-40),(-80,-80))),(((2,3),(2,3),(0,0)),((120,120),(-40,-40),(-80,-80))),(((2,3),(2,3),(0,0)),((80,80),(0,0),(-80,-80))),(((2,3),(2,3),(0,0)),((100,100),(-20,-20),(-60,-60)))]--piece050:itsbase(outwardnormal,corners)
+def base_p050 : Face := (((-2,-3),(-2,-3),(-2,-3)),[((80,80),(0,0),(-80,-80)),((80,80),(-40,-40),(-40,-40)),((120,120),(-40,-40),(-80,-80))])
 
 def c_p051 : ZV := ((95,95),(-15,-15),(-55,-55))
 def cs_p051 : List Contact := [(((0,0),(-2,-3),(-2,-3)),((100,100),(-20,-20),(-60,-60))),(((0,0),(-2,-3),(-2,-3)),((80,80),(-40,-40),(-40,-40))),(((0,0),(-2,-3),(-2,-3)),((80,80),(0,0),(-80,-80))),(((2,3),(-2,-3),(0,0)),((120,120),(0,0),(-40,-40))),(((2,3),(-2,-3),(0,0)),((80,80),(-40,-40),(-40,-40))),(((2,3),(-2,-3),(0,0)),((100,100),(-20,-20),(-60,-60))),(((2,3),(0,0),(-2,-3)),((100,100),(-20,-20),(-60,-60))),(((2,3),(0,0),(-2,-3)),((80,80),(0,0),(-80,-80))),(((2,3),(0,0),(-2,-3)),((120,120),(0,0),(-40,-40))),(((-2,-3),(2,3),(2,3)),((80,120),(0,0),(-80,-40))),(((-2,-3),(2,3),(2,3)),((80,80),(-40,0),(-40,-80))),(((-2,-3),(2,3),(2,3)),((120,80),(0,-40),(-40,-40))),(((-2,-3),(2,3),(2,3)),((120,120),(0,0),(-40,-40))),(((-2,-3),(2,3),(2,3)),((80,80),(-40,-40),(-40,-40))),(((-2,-3),(2,3),(2,3)),((80,80),(0,0),(-80,-80)))]
@@ -162,7 +294,8 @@ def cs_p056 : List Contact := [(((-2,-3),(0,0),(2,3)),((100,100),(-20,-20),(-20,
 def c_p057 : ZV := ((105,105),(-15,-15),(-15,-15))
 def cs_p057 : List Contact := [(((-2,-3),(-2,-3),(0,0)),((120,120),(-40,-40),(0,0))),(((-2,-3),(-2,-3),(0,0)),((80,80),(0,0),(0,0))),(((-2,-3),(-2,-3),(0,0)),((100,100),(-20,-20),(-20,-20))),(((-2,-3),(0,0),(-2,-3)),((100,100),(-20,-20),(-20,-20))),(((-2,-3),(0,0),(-2,-3)),((80,80),(0,0),(0,0))),(((-2,-3),(0,0),(-2,-3)),((120,120),(0,0),(-40,-40))),(((0,0),(-2,-3),(-2,-3)),((120,120),(-40,-40),(0,0))),(((0,0),(-2,-3),(-2,-3)),((100,100),(-20,-20),(-20,-20))),(((0,0),(-2,-3),(-2,-3)),((120,120),(0,0),(-40,-40)))]
 /-- every corner of every face of the piece except its face on the layer surface -/
-def faces_p057 : List Contact := [(((-2,-3),(-2,-3),(0,0)),((120,120),(-40,-40),(0,0))),(((-2,-3),(-2,-3),(0,0)),((80,80),(0,0),(0,0))),(((-2,-3),(-2,-3),(0,0)),((100,100),(-20,-20),(-20,-20))),(((-2,-3),(0,0),(-2,-3)),((100,100),(-20,-20),(-20,-20))),(((-2,-3),(0,0),(-2,-3)),((80,80),(0,0),(0,0))),(((-2,-3),(0,0),(-2,-3)),((120,120),(0,0),(-40,-40))),(((0,0),(-2,-3),(-2,-3)),((120,120),(-40,-40),(0,0))),(((0,0),(-2,-3),(-2,-3)),((100,100),(-20,-20),(-20,-20))),(((0,0),(-2,-3),(-2,-3)),((120,120),(0,0),(-40,-40)))]
+def faces_p057 : List Contact := [(((-2,-3),(-2,-3),(0,0)),((120,120),(-40,-40),(0,0))),(((-2,-3),(-2,-3),(0,0)),((80,80),(0,0),(0,0))),(((-2,-3),(-2,-3),(0,0)),((100,100),(-20,-20),(-20,-20))),(((-2,-3),(0,0),(-2,-3)),((100,100),(-20,-20),(-20,-20))),(((-2,-3),(0,0),(-2,-3)),((80,80),(0,0),(0,0))),(((-2,-3),(0,0),(-2,-3)),((120,120),(0,0),(-40,-40))),(((0,0),(-2,-3),(-2,-3)),((120,120),(-40,-40),(0,0))),(((0,0),(-2,-3),(-2,-3)),((100,100),(-20,-20),(-20,-20))),(((0,0),(-2,-3),(-2,-3)),((120,120),(0,0),(-40,-40)))]--piece057:itsbase(outwardnormal,corners)
+def base_p057 : Face := (((2,3),(2,3),(2,3)),[((120,120),(-40,-40),(0,0)),((80,80),(0,0),(0,0)),((120,120),(0,0),(-40,-40))])
 
 def c_p058 : ZV := ((80,80),(-40,-40),(0,0))
 def cs_p058 : List Contact := [(((-1,0),(-1,0),(1,0)),((80,80),(-80,-40),(0,40))),(((-1,0),(-1,0),(1,0)),((80,40),(-40,-40),(40,0))),(((-1,0),(-1,0),(1,0)),((40,80),(-40,-80),(0,0))),(((-1,0),(1,0),(-1,0)),((80,40),(-40,-40),(-40,0))),(((-1,0),(1,0),(-1,0)),((40,80),(-40,0),(0,0))),(((-1,0),(1,0),(-1,0)),((80,80),(0,-40),(0,-40))),(((-1,0),(1,0),(1,0)),((40,80),(-40,0),(0,0))),(((-1,0),(1,0),(1,0)),((80,40),(-40,-40),(40,0))),(((-1,0),(1,0),(1,0)),((80,80),(0,-40),(0,40))),(((1,0),(-1,0),(-1,0)),((80,120),(-40,-40),(-40,0))),(((1,0),(-1,0),(-1,0)),((120,80),(-40,-80),(0,0))),(((1,0),(-1,0),(-1,0)),((80,80),(-80,-40),(0,-40))),(((1,0),(-1,0),(1,0)),((80,120),(-40,-40),(40,0))),(((1,0),(-1,0),(1,0)),((80,80),(-80,-40),(0,40))),(((1,0),(-1,0),(1,0)),((120,80),(-40,-80),(0,0))),(((1,0),(1,0),(-1,0)),((80,80),(0,-40),(0,-40))),(((1,0),(1,0),(-1,0)),((120,80),(-40,0),(0,0))),(((1,0),(1,0),(-1,0)),((80,120),(-40,-40),(-40,0))),(((0,1),(-1,1),(0,0)),((80,120),(-40,-40),(-40,0))),(((0,1),(-1,1),(0,0)),((120,80),(-40,0),(0,0))),(((0,1),(-1,1),(0,0)),((80,120),(-40,-40),(40,0))),(((0,1),(1,-1),(0,0)),((80,120),(-40,-40),(-40,0))),(((0,1),(1,-1),(0,0)),((80,120),(-40,-40),(40,0))),(((0,1),(1,-1),(0,0)),((120,80),(-40,-80),(0,0))),(((0,-1),(-1,1),(0,0)),((80,40),(-40,-40),(-40,0))),(((0,-1),(-1,1),(0,0)),((80,40),(-40,-40),(40,0))),(((0,-1),(-1,1),(0,0)),((40,80),(-40,0),(0,0))),(((0,-1),(1,-1),(0,0)),((40,80),(-40,-80),(0,0))),(((0,-1),(1,-1),(0,0)),((80,40),(-40,-40),(40,0))),(((0,-1),(1,-1),(0,0)),((80,40),(-40,-40),(-40,0))),(((0,0),(0,1),(-1,1)),((40,80),(-40,0),(0,0))),(((0,0),(0,1),(-1,1)),((80,80),(0,-40),(0,40))),(((0,0),(0,1),(-1,1)),((120,80),(-40,0),(0,0))),(((0,0),(0,1),(1,-1)),((80,80),(0,-40),(0,-40))),(((0,0),(0,1),(1,-1)),((40,80),(-40,0),(0,0))),(((0,0),(0,1),(1,-1)),((120,80),(-40,0),(0,0))),(((0,0),(0,-1),(-1,1)),((120,80),(-40,-80),(0,0))),(((0,0),(0,-1),(-1,1)),((80,80),(-80,-40),(0,40))),(((0,0),(0,-1),(-1,1)),((40,80),(-40,-80),(0,0))),(((0,0),(0,-1),(1,-1)),((120,80),(-40,-80),(0,0))),(((0,0),(0,-1),(1,-1)),((40,80),(-40,-80),(0,0))),(((0,0),(0,-1),(1,-1)),((80,80),(-80,-40),(0,-40))),(((-1,1),(0,0),(0,1)),((80,120),(-40,-40),(40,0))),(((-1,1),(0,0),(0,1)),((80,80),(0,-40),(0,40))),(((-1,1),(0,0),(0,1)),((80,80),(-80,-40),(0,40))),(((1,-1),(0,0),(0,1)),((80,80),(0,-40),(0,40))),(((1,-1),(0,0),(0,1)),((80,40),(-40,-40),(40,0))),(((1,-1),(0,0),(0,1)),((80,80),(-80,-40),(0,40))),(((-1,1),(0,0),(0,-1)),((80,80),(-80,-40),(0,-40))),(((-1,1),(0,0),(0,-1)),((80,80),(0,-40),(0,-40))),(((-1,1),(0,0),(0,-1)),((80,120),(-40,-40),(-40,0))),(((1,-1),(0,0),(0,-1)),((80,80),(-80,-40),(0,-40))),(((1,-1),(0,0),(0,-1)),((80,40),(-40,-40),(-40,0))),(((1,-1),(0,0),(0,-1)),((80,80),(0,-40),(0,-40)))]
@@ -270,10 +403,17 @@ theorem p050_slideFree_allFaces : SlideFree c_p050 faces_p050 := by
 theorem p057_slideFree_allFaces : SlideFree c_p057 faces_p057 := by
   exact Rec066.Admiral.p057_slideFree_allFaces
 
+/-- The 4 free face pyramids leave along the outward normal of their base, strictly away from every other face; the
+contact corners are among the corners of those faces. -/
+theorem face_pyramids_exit : ∀ p ∈ ([(c_p012, cs_p012, faces_p012, base_p012), (c_p042, cs_p042, faces_p042, base_p042), (c_p050, cs_p050, faces_p050, base_p050), (c_p057, cs_p057, faces_p057, base_p057)] : List (ZV × List Contact × List Contact × Face)), (∀ q ∈ p.2.1, q ∈ p.2.2.1) ∧ LiftsOut p.1 p.2.2.1 p.2.2.2 ∧ ∀ q ∈ p.2.2.1, evV p.2.2.2.1 ⬝ᵥ evV q.1 < 0 := by
+  exact Rec066.Admiral.face_pyramids_exit
+
 end HeldByShape.Admiral
 
 -- from Dyskin.lean
 namespace HeldByShape.Dyskin
+
+open Matrix
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
@@ -349,6 +489,8 @@ end HeldByShape.Dyskin
 
 -- from Cubes.lean
 namespace HeldByShape.Cubes
+
+open Matrix
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
@@ -452,5 +594,13 @@ theorem p030_slideFree_allFaces : SlideFree c_p030 faces_p030 := by
 
 theorem p031_slideFree_allFaces : SlideFree c_p031 faces_p031 := by
   exact Rec066.Cubes.p031_slideFree_allFaces
+
+/-- The bottom face of a cube: outward normal `-e₃`, its corners those of the listed face corners at height `z = 0`. -/
+def bottom (fs : List Contact) : Face := (((0, 0), (0, 0), (-1, 0)), ((fs.map Prod.snd).filter (fun q => q.2.2 = (0, 0))).dedup)
+
+/-- The 12 tested cubes leave along the outward normal of their bottom face; the contact corners are among the corners
+of the other faces. -/
+theorem cubes_exit : ∀ p ∈ ([(c_p009, cs_p009, faces_p009, bottom faces_p009), (c_p010, cs_p010, faces_p010, bottom faces_p010), (c_p015, cs_p015, faces_p015, bottom faces_p015), (c_p016, cs_p016, faces_p016, bottom faces_p016), (c_p017, cs_p017, faces_p017, bottom faces_p017), (c_p018, cs_p018, faces_p018, bottom faces_p018), (c_p022, cs_p022, faces_p022, bottom faces_p022), (c_p023, cs_p023, faces_p023, bottom faces_p023), (c_p024, cs_p024, faces_p024, bottom faces_p024), (c_p025, cs_p025, faces_p025, bottom faces_p025), (c_p030, cs_p030, faces_p030, bottom faces_p030), (c_p031, cs_p031, faces_p031, bottom faces_p031)] : List (ZV × List Contact × List Contact × Face)), (∀ q ∈ p.2.1, q ∈ p.2.2.1) ∧ LiftsOut p.1 p.2.2.1 p.2.2.2 := by
+  exact Rec066.Cubes.cubes_exit
 
 end HeldByShape.Cubes
