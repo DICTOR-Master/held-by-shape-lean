@@ -146,7 +146,9 @@ the Platonic solids are those of A. V. Dyskin, Y. Estrin, A. J. Kanel-Belov and 
 2001; Phil. Mag. Lett. 83, 2003). The locking certificates use the easy direction of Farkas' lemma (J. Farkas, J. reine
 angew. Math. 124, 1902). The contact polygons were computed with Sutherland–Hodgman clipping. Pacioli's icosahedron in
 the octahedron is from *Divina proportione* (1509). The Admiral Caps (Kaleidohedra finding F21) and the Admiral layer
-(#47) are DICTO's, with their names.
+(#47) are DICTO's, with their names. The tetrahedron and octahedron interlockings inside the tetrahedral–octahedral
+honeycomb are those of R. Akpanya, T. Goertzen and A. C. Niemeyer (2024, arXiv:2405.01944); the locking of a layer of
+octahedra is known (Dyskin et al.). New in Proposition 1 is the mixed (111) layer with its split.
 
 ## Papers
 

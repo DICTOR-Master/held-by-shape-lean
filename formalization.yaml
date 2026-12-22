@@ -90,6 +90,20 @@ sources:
       the Platonic solids; with their Scripta Materialia 44 (2001) paper,
       the tetrahedron layer used here as the positive calibration.
     author_endorsement: "n/a"
+  - title: "Topologically Interlocking Blocks inside the Tetroctahedrille"
+    authors:
+      - "R. Akpanya"
+      - "T. Goertzen"
+      - "A. C. Niemeyer"
+    id: "arXiv:2405.01944"
+    type: "paper"
+    location: "arXiv preprint (2024)"
+    relationship: "background"
+    note: >-
+      The tetrahedron and octahedron interlockings inside the
+      tetrahedral-octahedral honeycomb (the tetroctahedrille). New in
+      Proposition 1 is the mixed (111) layer with its split.
+    author_endorsement: "n/a"
   - title: "Theorie der einfachen Ungleichungen"
     authors:
       - "J. Farkas"
@@ -174,8 +188,8 @@ automation:
         spend_usd: "subscription-based"
         hardware: "local Linux machine"
       prompting_notes: >-
-        DICTO found the result (paper #101) and asked for its claims in Lean
-        with exact certificates, then for a Palomar entry.
+        DICTO found the result (paper #101) and proposed its claims in Lean
+        with exact certificates, then a Palomar entry.
   spend_usd: "subscription-based"
   notes: >-
     DICTO posed the formalization and directed the work; every definition,
