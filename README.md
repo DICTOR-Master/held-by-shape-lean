@@ -6,8 +6,9 @@ calibrations of Proposition 2.
 
 Version 2 (22 December 2026) adds Proposition 1 (in one (111) layer of the octet every octahedron is locked and every
 tetrahedron lifts straight out through its face on the layer's surface), states that each free piece leaves along the
-outward normal of its base (`face_pyramids_exit`, `cubes_exit`), and states that scaling the data changes no result
-(`locked_scale`, `slideLocked_scale`, `free_scale`, `slideFree_scale`). The theorems of version 1 are unchanged.
+outward normal of its base (`face_pyramids_exit`, `cubes_exit`), and states that scaling the data by positive factors
+leaves `Locked`, `SlideLocked`, `Free` and `SlideFree` unchanged (`locked_scale`, `slideLocked_scale`, `free_scale`,
+`slideFree_scale`). The 24 theorems of version 1 (registered as PALOMAR-2026-12-21-000076) are unchanged.
 
 Author and maintainer: DICTO. The Lean code was written with Claude (Anthropic); see `formalization.yaml`, section
 `automation`.
@@ -47,12 +48,13 @@ All data are exact in ℤ[φ], φ the golden ratio (`(a, b)` is `a + bφ`). The 
 | `Cubes.p009_slideFree_allFaces`, … (12) | each tested cube has a nonzero slide admissible at every corner of every face except its bottom face (z = 0, outward normal −e₃; the face at z = 2 is included), so the checks describe a slide toward the bottom face in these coordinates |
 | `Cubes.cubes_exit` | each of the 12 cubes `LiftsOut` through its bottom face (`bottom`: outward normal −e₃, the corners at z = 0); its contact corners are among the corners of its other faces |
 | `slideLocked_of_locked`, `free_of_slideFree`, `slideFree_of_liftsOut` | `Locked → SlideLocked`, `SlideFree → Free` and `LiftsOut → SlideFree`: slides alone and slides with twists give the same counts |
-| `locked_scale`, `slideLocked_scale`, `free_scale`, `slideFree_scale` | scaling the corners and the centre by `k` with `ev k > 0` and the normals by `m` with `ev m > 0` (`scaleData`) leaves `Locked`, `SlideLocked`, `Free` and `SlideFree` unchanged |
+| `locked_scale`, `slideLocked_scale`, `free_scale`, `slideFree_scale` | scaling the corners and the centre by `k` with `ev k > 0` and the normals by `m` with `ev m > 0` (`scaleData`) leaves `Locked`, `SlideLocked`, `Free` and `SlideFree` unchanged (`slideLocked_scale` and `slideFree_scale` assume only `ev m > 0`) |
 
 Each aggregate theorem reads `∀ p ∈ [(c_p029, cs_p029), …], Locked p.1 p.2` (or `SlideFree`), the list naming every
 piece, and every `c_p…` and `cs_p…` is written out in `Challenge.lean`. The Admiral data are 80 times the exact frame of
-the study, the cubes 2 times, the Dyskin layer 1 time; the scaling theorems show that no result changes when the data
-are scaled by positive factors in ℤ[φ] (the study's frame itself, with coordinates in ℚ(φ), is not a Lean object). The octet layer is written 2 times the octet whose octahedron has the corners `±eᵢ`: the
+the study, the cubes 2 times, the Dyskin layer 1 time; the scaling theorems show that `Locked`, `SlideLocked`, `Free`
+and `SlideFree` do not change when the data are scaled by positive factors in ℤ[φ]; `LiftsOut`, `IsFace` and the signs
+`u · m < 0` have no scaling statement (they are homogeneous in the data, seen by inspection, not compared). The study's frame itself, with coordinates in ℚ(φ), is not a Lean object. The octet layer is written 2 times the octet whose octahedron has the corners `±eᵢ`: the
 octahedron `oc` with corners `±2eᵢ`, the tetrahedron `tu` with a face on the plane `x + y + z = 2` and its opposite
 corner on `x + y + z = −2`, `td = −tu`, and their translates by `lv a b = a (2, −2, 0) + b (0, 2, −2)`. That `oc` is a
 regular octahedron and `tu`, `td` regular tetrahedra of the same edge √8 is read off the coordinates; it is not a
@@ -80,7 +82,9 @@ layer's surface (it is given as data: Lean proves it is a face of the piece's li
 corner lies on another face); that the translates of `oc`, `tu` and `td` fill the octet's (111)
 slab without overlap (the octet itself, from #47 and #92; Lean proves that every side face is a whole face of a
 neighbour, not that the pieces tile the slab); the conclusion that the layer holds itself together, a first-order
-statement about one piece at a time, as in the paper. The cube calibration covers the 12 cubes of the Lean data; the
+statement about one piece at a time, as in the paper. `Locked` and `LiftsOut` use the face contacts only: pieces that
+meet only along an edge or at a corner give no condition, and a finite collision-free path out of the layer is not a
+compared statement. The cube calibration covers the 12 cubes of the Lean data; the
 caption of the paper's Figure 4 says nine.
 
 ## Proof account

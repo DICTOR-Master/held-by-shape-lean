@@ -41,10 +41,14 @@ def block(fname, name):
 def compact(lines):
     """A data definition on one line: the right-hand side of `:=` with every space and line break removed (the value is
     a literal of integer pairs, so only whitespace changes; Palomar caps the Challenge at 1,000 lines and 100 KiB)."""
+    tail = []
+    while lines and lines[-1].lstrip().startswith("--"):
+        tail.insert(0, lines[-1].strip())
+        lines = lines[:-1]
     text = "\n".join(lines)
     i = text.index(" :=")
     doc_and_head, rhs = text[:i + 3], text[i + 3:]
-    return [doc_and_head + " " + re.sub(r"\s+", "", rhs)]
+    return [doc_and_head + " " + re.sub(r"\s+", "", rhs)] + tail
 
 
 def statement(fname, name):
@@ -88,7 +92,8 @@ normal `n` of its face and a corner `q` of the contact polygon. A motion `(v, ω
 2. Proposition 2 (Admiral layer of #47): `admiral_caps_locked` (21), `icosahedra_locked` (3), `face_pyramids_locked`
    (18), `face_pyramids_free` (4) and `face_pyramids_exit` (along the outward normal of the base, `u · m < 0`).
 3. Calibration: `dyskin_tetrahedra_locked` (21 blocks of Dyskin et al.), `cubes_free` and `cubes_exit` (12 cubes).
-4. Slides alone and with twists give the same counts; scaling by `k, m > 0` changes nothing (`locked_scale`, …).
+4. Slides alone and with twists give the same counts; scaling by `k, m > 0` keeps `Locked`, `SlideLocked`, `Free`,
+   `SlideFree` (`locked_scale`, …; the slide statements need only `m > 0`).
 
 Data: Admiral 80 times the study's frame, cubes and octet 2 times, Dyskin 1 time.
 

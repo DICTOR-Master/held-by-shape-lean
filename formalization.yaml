@@ -15,9 +15,11 @@ project:
     free; the test is calibrated on the tetrahedron layer of Dyskin et al.
     (all 21 interior blocks locked) and on a layer of upright cubes (every
     cube free). This entry proves Propositions 1 and 2 and both calibrations in
-    Lean; version 2 adds Proposition 1, the exit of each free piece along
-    the outward normal of its base, and the invariance of every result
-    under scaling the data. A first-order motion (v, omega) of a piece with centre c is
+    Lean; version 2 (version 1 is registered as PALOMAR-2026-12-21-000076,
+    its 24 theorems unchanged) adds Proposition 1, the exit of each free
+    piece along the outward normal of its base, and the invariance of
+    Locked, SlideLocked, Free and SlideFree under scaling the data by
+    positive factors. A first-order motion (v, omega) of a piece with centre c is
     admissible when (v + omega x (q - c)) . n <= 0 at every contact corner
     (n the piece's outward face normal, q a corner of the exact contact
     polygon); locked means only the zero motion is admissible. All data are
@@ -215,8 +217,8 @@ fidelity:
     Z[phi], scaled to integers: the Admiral layer 80 times the study's
     exact frame, the cubes 2 times, the Dyskin layer 1 time, the octet
     layer 2 times the octet whose octahedron has the corners +-e_i; normals
-    are scaled by positive factors (the scaling theorems show that no
-    result depends on these factors). (3) "Free" in the aggregate statements is
+    are scaled by positive factors (the scaling theorems show that Locked,
+    SlideLocked, Free and SlideFree do not depend on these factors). (3) "Free" in the aggregate statements is
     SlideFree (a nonzero slide with no twist), which implies Free
     (free_of_slideFree). (4) The aggregate statements name every tested
     piece in a list; the data are written on one line each in the Challenge
@@ -289,7 +291,7 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "With free_of_slideFree and slideFree_of_liftsOut."
-    - source: "#101, the data at 80 and 2 times the study's frame (scaling changes no result)"
+    - source: "#101, the data at 80 and 2 times the study's frame (scaling leaves locked, slide-locked, free and slide-free unchanged)"
       lean: "HeldByShape.locked_scale"
       module: "Challenge"
       status: "proved"
