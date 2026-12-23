@@ -24,7 +24,8 @@ when `(v + ω × (q − c)) · n ≤ 0` at every contact corner. Then
 - `Free c cs`: some nonzero `(v, ω)` is admissible; `SlideFree c cs`: some nonzero slide `v` (with `ω = 0`) is;
 - `IsFace c ps f`: `f` (outward normal `f.1`, corners `f.2`) is a face of the convex piece with corners `ps` and centre
   `c`: at least three corners of the piece on one plane perpendicular to `f.1`, every corner on its inner side, the
-  centre strictly inside;
+  centre strictly inside (the definition does not require the listed corners to be distinct or to be all the piece's
+  corners on that plane; the faces used are written out in `Challenge.lean`, where this is seen by inspection);
 - `LiftsOut c fs b`: `b` is a face of the piece and the slide along its outward normal `b.1` is admissible at every
   listed corner `fs` (the piece lifts straight out through `b`).
 
@@ -34,7 +35,7 @@ All data are exact in ℤ[φ], φ the golden ratio (`(a, b)` is `a + bφ`). The 
 |---|---|
 | `Octet.octet_octahedra_locked` | Proposition 1: every octahedron of the octet's (111) layer (every translate by `lv a b`) is `Locked` |
 | `Octet.octet_tetrahedra_lift` | Proposition 1: every tetrahedron of the layer (both kinds, every translate) `LiftsOut` through its face on the layer's surface, and `u · m < 0` for that face's outward normal `u` and every side normal `m` |
-| `Octet.octet_faces`, `Octet.octet_layer`, `Octet.octet_shared` | the layer: every listed face of the octahedron and of the two tetrahedra is a face with outward normal; all corners lie between the planes `x + y + z = ±2`, every surface face on one of them; every side face is a whole face of a neighbouring piece of the layer with the opposite normal, so the contact polygons are the whole side faces |
+| `Octet.octet_faces`, `Octet.octet_layer`, `Octet.octet_shared` | the layer: every listed face of the octahedron and of the two tetrahedra is a face with outward normal; all corners lie between the planes `x + y + z = ±2`, every surface face on one of them; every side face is a whole face of a neighbouring piece of the layer with the opposite normal, so the contact polygons are the whole side faces (stated for the octahedron and the two tetrahedra at the origin; for their translates by `lv a b` it follows by translating the layer, by hand) |
 | `Admiral.admiral_caps_locked` | the 21 interior Admiral Caps of the Admiral layer of #47 are `Locked` |
 | `Admiral.icosahedra_locked` | its 3 icosahedra are `Locked` |
 | `Admiral.face_pyramids_locked` | 18 of its face pyramids are `Locked` |
@@ -53,7 +54,9 @@ piece, and every `c_p…` and `cs_p…` is written out in `Challenge.lean`. The 
 the study, the cubes 2 times, the Dyskin layer 1 time; the scaling theorems show that no result changes when the data
 are scaled by positive factors in ℤ[φ] (the study's frame itself, with coordinates in ℚ(φ), is not a Lean object). The octet layer is written 2 times the octet whose octahedron has the corners `±eᵢ`: the
 octahedron `oc` with corners `±2eᵢ`, the tetrahedron `tu` with a face on the plane `x + y + z = 2` and its opposite
-corner on `x + y + z = −2`, `td = −tu`, and their translates by `lv a b = a (2, −2, 0) + b (0, 2, −2)`.
+corner on `x + y + z = −2`, `td = −tu`, and their translates by `lv a b = a (2, −2, 0) + b (0, 2, −2)`. That `oc` is a
+regular octahedron and `tu`, `td` regular tetrahedra of the same edge √8 is read off the coordinates; it is not a
+compared statement.
 
 ## Correspondence with the paper
 
@@ -72,7 +75,9 @@ corner on `x + y + z = −2`, `td = −tu`, and their translates by `lv a b = a 
 Not formalised: that the exact data of Proposition 2 are the contact corners of the Admiral layer of #47, of Dyskin's
 layer and of the cube layer (they were computed in exact ℚ(φ) arithmetic by the study's Python code, with
 Sutherland–Hodgman clipping of every pair of touching faces, and enter Lean as definitions); which pieces of a layer are
-interior and tested (the outer ring is not tested); that the translates of `oc`, `tu` and `td` fill the octet's (111)
+interior and tested (the outer ring is not tested); that `base_p…` is the base of the face pyramid and lies on the
+layer's surface (it is given as data: Lean proves it is a face of the piece's listed corners and that every contact
+corner lies on another face); that the translates of `oc`, `tu` and `td` fill the octet's (111)
 slab without overlap (the octet itself, from #47 and #92; Lean proves that every side face is a whole face of a
 neighbour, not that the pieces tile the slab); the conclusion that the layer holds itself together, a first-order
 statement about one piece at a time, as in the paper. The cube calibration covers the 12 cubes of the Lean data; the
