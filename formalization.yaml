@@ -197,8 +197,8 @@ status:
     enter Lean by exact coordinates (124, 81 and 49 bodies), are the
     constructions of the sources; which pieces are tested (the study's
     choice: 46 of 124 bodies; 21 of 81 blocks; 12 of 49 cubes); the 21 caps
-    of the rim that are not locked in the patch, which lacks their outer
-    neighbours; the motion of several pieces at once (Held moves one piece with
+    of the rim that the study's linear programs find not locked in the
+    patch, which lacks their outer neighbours; the motion of several pieces at once (Held moves one piece with
     the others fixed; a joint first-order certificate for the face
     contacts alone does not exist, the joint slide of three face pyramids
     being blocked only by edge contacts); a finite collision-free path out of the
@@ -281,16 +281,20 @@ fidelity:
     equality (exact computation, not a Lean statement). The slide is not a
     motion: moved by any part of it, in either direction, each pyramid
     overlaps an icosahedron that it meets only along an edge (exact
-    computation for 6 tetrahedra; library theorem
-    Rec066.Admiral.trio_slide_blocked for face pyramid 13, not compared).
+    computation by scripts/gen_trio.py for all 18 pyramids of the 6
+    tetrahedra; library theorems Rec066.Admiral.trio_slide_blocked for
+    face pyramid 13 and slide_blocked_p024, _p043, _p051, _p054, _p084
+    for one pyramid of each other trio, not compared).
     The pyramids are held by edge contacts, which Locked and Held do not
     use. For the 64 surrounded pieces that are not surface pyramids
     moving at once, rim and surface pyramids fixed: a first-order motion
     that presses into no face contact keeps every face contact tight
-    (library theorem Rec066.Admiral.joint_tight, not compared; the rows are
-    computed face contacts, not proved in Lean to be those of the layer);
+    (library theorem Rec066.Admiral.joint_tight, not compared; the rows
+    and the choice of the 64 pieces are computed, not proved in Lean to be
+    the face contacts and the surrounded pieces of the layer);
     the tight motions are the combinations of the six slides (exact
-    computation, rank 378 of 384); each slide is blocked on an edge. So
+    computation, rank 378 of 384); each of the six slides is blocked on an edge
+    (scripts/gen_trio.py and the six library theorems). So
     there is no joint first-order motion once edge contacts count; a Lean
     statement for finite joint motions is not given. (8) "Interior" is Surrounded, a
     condition on the planes of the faces; 25 Admiral Caps of the Lean layer
