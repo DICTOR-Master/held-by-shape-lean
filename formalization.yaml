@@ -17,9 +17,13 @@ project:
     cube free). This entry proves Propositions 1 and 2 and both calibrations in
     Lean; version 2 (version 1 is registered as PALOMAR-2026-12-21-000076,
     its 24 theorems unchanged) adds Proposition 1, the exit of each free
-    piece along the outward normal of its base, and the invariance of
+    piece along the outward normal of its base, the invariance of
     Locked, SlideLocked, Free and SlideFree under scaling the data by
-    positive factors. A first-order motion (v, omega) of a piece with centre c is
+    positive factors, the proof that the layer of Proposition 1 fills its
+    slab without overlap, the proof that the exact data are the contact
+    corners of the three layers (whose bodies are Lean objects), and the
+    proof that a locked piece cannot make any small rigid motion with its
+    neighbours fixed. A first-order motion (v, omega) of a piece with centre c is
     admissible when (v + omega x (q - c)) . n <= 0 at every contact corner
     (n the piece's outward face normal, q a corner of the exact contact
     polygon); locked means only the zero motion is admissible. All data are
@@ -33,9 +37,9 @@ project:
     for every translate, and every side face of the three pieces at the
     origin is proved to be a whole face of a neighbour (for the translates
     by translation of the layer, by hand). Not formalised:
-    that the data of Proposition 2 are the contact corners of the three
-    layers (computed by the study's exact code and given as definitions),
-    and that the octet's pieces fill the slab without overlap.
+    that the bodies of the three layers, given by exact coordinates, are
+    the constructions of the sources, and the motion of several pieces at
+    once.
   authors:
     - name: "DICTO"
       orcid: "0009-0001-2620-2036"
@@ -71,11 +75,17 @@ sources:
       theorems) and cubes_exit; slides alone versus slides with twists is
       slideLocked_of_locked, free_of_slideFree and slideFree_of_liftsOut;
       scaling is locked_scale, slideLocked_scale, free_scale and
-      slideFree_scale. The Admiral Caps and the Admiral layer, and their
-      names, are DICTO's. Not formalised: that the exact data of
-      Proposition 2 are the contact corners of the three layers; which
-      pieces are interior; that the octet's pieces fill the slab without
-      overlap. The Lean cube layer has 12 tested cubes; the caption of the
+      slideFree_scale. The layer of Proposition 1 fills its slab without
+      overlap by octet_slab_tiling; the data of Proposition 2 and of the
+      calibrations are the contact corners of the layers by
+      admiral_contacts, dyskin_contacts and cubes_contacts, with
+      admiral_interior, dyskin_interior, cubes_interior,
+      face_pyramids_base and cubes_base; beyond first order, held_of_locked,
+      octet_octahedra_held, admiral_held and dyskin_held. The Admiral Caps
+      and the Admiral layer, and their names, are DICTO's. Not formalised:
+      that the bodies of the layers, given by exact coordinates, are the
+      constructions of the sources; the motion of several pieces at once.
+      The Lean cube layer has 12 tested cubes; the caption of the
       paper's Figure 4 says nine.
     license: "CC-BY-SA-4.0"
     author_endorsement: "participated"
@@ -149,7 +159,7 @@ related_formalizations:
 
 status:
   scope: >-
-    Formalised (Challenge, 36 theorems): Proposition 1, octet_octahedra_locked
+    Formalised (Challenge, 49 theorems): Proposition 1, octet_octahedra_locked
     (every octahedron of the octet's (111) layer, every translate) and
     octet_tetrahedra_lift (every tetrahedron, both kinds, every translate,
     lifts out through its face on the layer's surface with u . m < 0), on
@@ -162,14 +172,27 @@ status:
     all-faces exit theorems of the cubes and cubes_exit (each along the
     outward normal of its bottom face); slideLocked_of_locked,
     free_of_slideFree and slideFree_of_liftsOut; locked_scale,
-    slideLocked_scale, free_scale and slideFree_scale. Not formalised: that
-    the exact data of Proposition 2 are the contact corners of the Admiral
-    layer, of Dyskin's layer and of the cube layer (computed by the study's
-    exact Python code, Sutherland-Hodgman clipping, and given as
-    definitions); which pieces are interior; that the translates of the
-    octet's three pieces fill the slab without overlap (the octet, from #47
-    and #92); the conclusion that the layer holds itself together, beyond
-    the first-order test of one piece at a time.
+    slideLocked_scale, free_scale and slideFree_scale; octet_slab_tiling
+    (the translates of the octet's three pieces fill the slab between the
+    planes x + y + z = +-2, interiors disjoint); admiral_contacts,
+    dyskin_contacts and cubes_contacts (the data of every tested piece are
+    the contact corners of its layer: the corners of the polygons in which
+    its parts meet the parts of other bodies), admiral_interior,
+    dyskin_interior and cubes_interior (every face of a tested piece is on
+    the layer's surface, inside its own body or in contact),
+    face_pyramids_base and cubes_base (the base of each free piece is on
+    the layer's surface); held_of_locked (a locked piece with face contacts
+    cannot make any small rigid motion without overlapping a fixed
+    neighbour), octet_octahedra_held (every octahedron of the octet's
+    layer), admiral_held (the 42 locked pieces) and dyskin_held (the 21
+    blocks). Not formalised: that the bodies of the three layers, which
+    enter Lean by exact coordinates (124, 81 and 49 bodies), are the
+    constructions of the sources; which pieces are tested (the study's
+    choice); the motion of several pieces at once (Held moves one piece with
+    the others fixed; a statement for the whole layer needs a joint
+    certificate for the coupled contact conditions, which the study has not
+    computed); a finite collision-free path out of the layer for the free
+    pieces.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -184,11 +207,12 @@ automation:
         proofs, the exact Q(phi) code that computes the contact polygons
         and finds the certificates by exact linear programming (plain
         Python, in the study), the export of data and certificates to Lean,
+        the generator of the layer modules (scripts/gen_layer.py)
         and the generator of the Challenge from the Lean sources
         (scripts/mk_challenge.py), and ran the Lake builds and the
         comparator against Mathlib v4.35.0-rc2 on a Linux compute machine.
       cost:
-        wall_time: "about two days (19 and 21 December 2026), and one day for version 2 (22 December 2026)"
+        wall_time: "about two days (19 and 21 December 2026), and two days for version 2 (22 and 24 December 2026)"
         spend_usd: "subscription-based"
         hardware: "local Linux machine"
       prompting_notes: >-
@@ -205,7 +229,11 @@ automation:
     certificate; the octet's tetrahedron claimed locked with the
     octahedron's certificate; the octet's octahedron claimed to lift out
     through its top face; a free pyramid claimed to leave along the
-    reversed normal of its base) were each rejected. No independent human line-by-line audit
+    reversed normal of its base) were each rejected, as were five altered
+    data of the layer checks (a contact corner moved; a contact corner left
+    out; a piece of the rim claimed surrounded; a pyramid with a contact
+    face left out claimed surrounded; the base of a free pyramid claimed on
+    the surface for another body). No independent human line-by-line audit
     of the Lean code has been made.
 
 fidelity:
@@ -222,11 +250,18 @@ fidelity:
     SlideFree (a nonzero slide with no twist), which implies Free
     (free_of_slideFree). (4) The aggregate statements name every tested
     piece in a list; the data are written on one line each in the Challenge
-    (whitespace only) to fit Palomar's size caps. (5) "Every octahedron"
+    (whitespace only), each normal of the contact data by a name defined
+    with the same value, to fit Palomar's size caps. (5) "Every octahedron"
     and "every tetrahedron" of the octet's layer are the translates by
     lv a b (a, b integers) of one octahedron and two tetrahedra; the paper's
     "free" for the tetrahedra is LiftsOut with u . m < 0, which implies
-    SlideFree and Free.
+    SlideFree and Free. (6) The layers of Proposition 2 are finite patches
+    given by exact coordinates (124, 81 and 49 bodies); a body is a list of
+    convex parts (an Admiral Cap has two), and contact, interior and held
+    statements are about the convex hulls of these parts. (7) "Holds
+    itself together" is proved as Held: one piece, all others fixed, every
+    rigid motion within some epsilon of the identity; contacts are the face
+    contacts.
 
 review:
   status: "self-assessed"
@@ -237,7 +272,7 @@ review:
     (scripts/mk_challenge.py), so every definition and statement is the
     library's own text (the namespaces DictoHeptahedraProof and Rec066
     become HeldByShape; the exact data are written on one line each with
-    the spaces removed); the Solution is the Challenge word for word with
+    the spaces removed and the normals of the contact data named); the Solution is the Challenge word for word with
     each proof taken from the library, and a script checks this. The
     certificates were found by exact linear programming and are rechecked
     in full in Lean. The comparator was run locally with Lean's kernel,
@@ -397,6 +432,58 @@ alignment:
       status: "proved"
     - source: "#101, calibration (layer of upright cubes)"
       lean: "HeldByShape.Cubes.cubes_exit"
+      module: "Challenge"
+      status: "proved"
+    - source: "#101, Proposition 1 (the layer fills its slab without overlap)"
+      lean: "HeldByShape.Octet.octet_slab_tiling"
+      module: "Challenge"
+      status: "proved"
+    - source: "#101, the layer holds: a locked piece cannot make any small rigid motion (general statement)"
+      lean: "HeldByShape.held_of_locked"
+      module: "Challenge"
+      status: "proved"
+    - source: "#101, Proposition 1 (no octahedron can make a small rigid motion)"
+      lean: "HeldByShape.Octet.octet_octahedra_held"
+      module: "Challenge"
+      status: "proved"
+    - source: "#101, Proposition 2 (the exact contact polygons of the Admiral layer)"
+      lean: "HeldByShape.Admiral.admiral_contacts"
+      module: "Challenge"
+      status: "proved"
+    - source: "#101, Proposition 2 (the tested pieces are interior)"
+      lean: "HeldByShape.Admiral.admiral_interior"
+      module: "Challenge"
+      status: "proved"
+    - source: "#101, Section 3 (the base of a free pyramid lies on the layer's surface)"
+      lean: "HeldByShape.Admiral.face_pyramids_base"
+      module: "Challenge"
+      status: "proved"
+    - source: "#101, Proposition 2 (no locked piece can make a small rigid motion)"
+      lean: "HeldByShape.Admiral.admiral_held"
+      module: "Challenge"
+      status: "proved"
+    - source: "#101, calibration (Dyskin's tetrahedron layer, contact polygons)"
+      lean: "HeldByShape.Dyskin.dyskin_contacts"
+      module: "Challenge"
+      status: "proved"
+    - source: "#101, calibration (Dyskin's tetrahedron layer, interior blocks)"
+      lean: "HeldByShape.Dyskin.dyskin_interior"
+      module: "Challenge"
+      status: "proved"
+    - source: "#101, calibration (Dyskin's tetrahedron layer, no block can make a small rigid motion)"
+      lean: "HeldByShape.Dyskin.dyskin_held"
+      module: "Challenge"
+      status: "proved"
+    - source: "#101, calibration (layer of upright cubes, contact polygons)"
+      lean: "HeldByShape.Cubes.cubes_contacts"
+      module: "Challenge"
+      status: "proved"
+    - source: "#101, calibration (layer of upright cubes, interior cubes)"
+      lean: "HeldByShape.Cubes.cubes_interior"
+      module: "Challenge"
+      status: "proved"
+    - source: "#101, calibration (layer of upright cubes, bottom faces on the surface)"
+      lean: "HeldByShape.Cubes.cubes_base"
       module: "Challenge"
       status: "proved"
 

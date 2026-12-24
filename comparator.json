@@ -37,7 +37,20 @@
     "HeldByShape.Cubes.p025_slideFree_allFaces",
     "HeldByShape.Cubes.p030_slideFree_allFaces",
     "HeldByShape.Cubes.p031_slideFree_allFaces",
-    "HeldByShape.Cubes.cubes_exit"
+    "HeldByShape.Cubes.cubes_exit",
+    "HeldByShape.held_of_locked",
+    "HeldByShape.Octet.octet_slab_tiling",
+    "HeldByShape.Octet.octet_octahedra_held",
+    "HeldByShape.Admiral.admiral_contacts",
+    "HeldByShape.Admiral.admiral_interior",
+    "HeldByShape.Admiral.face_pyramids_base",
+    "HeldByShape.Admiral.admiral_held",
+    "HeldByShape.Dyskin.dyskin_contacts",
+    "HeldByShape.Dyskin.dyskin_interior",
+    "HeldByShape.Dyskin.dyskin_held",
+    "HeldByShape.Cubes.cubes_contacts",
+    "HeldByShape.Cubes.cubes_interior",
+    "HeldByShape.Cubes.cubes_base"
   ],
   "definition_names": [],
   "permitted_axioms": [

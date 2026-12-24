@@ -4,11 +4,16 @@ A Lean 4 / Mathlib formalisation of **Propositions 1 and 2 of DICTO's paper *Hel
 Layer and the Admiral Layer*** (paper #101, Zenodo, version 1, DICTO DOI: 10.5281/zenodo.24030329), with the two
 calibrations of Proposition 2.
 
-Version 2 (22 December 2026) adds Proposition 1 (in one (111) layer of the octet every octahedron is locked and every
+Version 2 (24 December 2026) adds Proposition 1 (in one (111) layer of the octet every octahedron is locked and every
 tetrahedron lifts straight out through its face on the layer's surface), states that each free piece leaves along the
 outward normal of its base (`face_pyramids_exit`, `cubes_exit`), and states that scaling the data by positive factors
 leaves `Locked`, `SlideLocked`, `Free` and `SlideFree` unchanged (`locked_scale`, `slideLocked_scale`, `free_scale`,
-`slideFree_scale`). The 24 theorems of version 1 (registered as PALOMAR-2026-12-21-000076) are unchanged.
+`slideFree_scale`). It also proves three things that were read from the data before: the layer of Proposition 1 fills
+its slab without overlap (`octet_slab_tiling`); the exact data of Proposition 2 and of the calibrations are the contact
+corners of the layers, whose bodies are now Lean objects (`admiral_contacts`, `dyskin_contacts`, `cubes_contacts`, with
+`…_interior` and `…_base`); and a locked piece cannot make any small rigid motion, beyond first order
+(`held_of_locked`, `admiral_held`, `dyskin_held`, `octet_octahedra_held`). The 24 theorems of version 1 (registered as
+PALOMAR-2026-12-21-000076) are unchanged.
 
 Author and maintainer: DICTO. The Lean code was written with Claude (Anthropic); see `formalization.yaml`, section
 `automation`.
@@ -30,6 +35,27 @@ when `(v + ω × (q − c)) · n ≤ 0` at every contact corner. Then
 - `LiftsOut c fs b`: `b` is a face of the piece and the slide along its outward normal `b.1` is admissible at every
   listed corner `fs` (the piece lifts straight out through `b`).
 
+A layer is a list of bodies (`Body`: a list of convex parts, each a list of corners; `hull ps` is the convex hull of a
+part). For body `i` of a layer `L`:
+
+- `ContactData L i cs`: every part of body `i` and every part of another body meet in a set that lies in a line, or in
+  the convex hull of corners `C` that are all listed in `cs` with one normal `n` separating the two parts (`Sep`); and
+  every entry `(n, q)` of `cs` has `n ≠ 0` separating a part of body `i` from a part of another body, the two parts
+  meeting in a set that does not lie in a line and has `q` as an extreme point. So `cs` lists exactly the corners of
+  the contact polygons of body `i`, each with the normal of its face;
+- `Surrounded L u i cs`: every face of every part of body `i` is on the surface of the layer (its normal along `u`,
+  the whole layer on its inner side), or is shared with another part of the same body, or carries a contact corner of
+  `cs`;
+- `OnSurface L u i b`: the face `b` has its normal along `u`, its corners are corners of body `i`, and the whole layer
+  lies on its inner side;
+- `Held Ks Ns`: there is `ε > 0` such that every rigid motion `x ↦ A x + t` (`Aᵀ A = 1`), other than the identity,
+  with every entry of `A − 1` and of `t` below `ε` in absolute value, carries the interior of one of the parts `Ks`
+  onto a set that meets the interior of one of the fixed neighbours `Ns`; `HeldIn L i` is `Held` for the parts of
+  body `i` against the parts of all other bodies of `L`;
+- `Touch K N n q`: a face contact of the convex part `K` with the convex neighbour `N` at the corner `q` across the
+  normal `n` (the plane separates them, both have interior points, `q` lies in a convex part of `K` in the plane, and
+  the neighbour's face is given by finitely many lines, each with a point of that part strictly inside).
+
 All data are exact in ℤ[φ], φ the golden ratio (`(a, b)` is `a + bφ`). The compared theorems (namespace `HeldByShape`):
 
 | Lean | statement |
@@ -37,6 +63,13 @@ All data are exact in ℤ[φ], φ the golden ratio (`(a, b)` is `a + bφ`). The 
 | `Octet.octet_octahedra_locked` | Proposition 1: every octahedron of the octet's (111) layer (every translate by `lv a b`) is `Locked` |
 | `Octet.octet_tetrahedra_lift` | Proposition 1: every tetrahedron of the layer (both kinds, every translate) `LiftsOut` through its face on the layer's surface, and `u · m < 0` for that face's outward normal `u` and every side normal `m` |
 | `Octet.octet_faces`, `Octet.octet_layer`, `Octet.octet_shared` | the layer: every listed face of the octahedron and of the two tetrahedra is a face with outward normal; all corners lie between the planes `x + y + z = ±2`, every surface face on one of them; every side face is a whole face of a neighbouring piece of the layer with the opposite normal, so the contact polygons are the whole side faces (stated for the octahedron and the two tetrahedra at the origin; for their translates by `lv a b` it follows by translating the layer, by hand) |
+| `Octet.octet_slab_tiling` | Proposition 1, the layer: a point lies between the planes `x + y + z = ±2` exactly when it lies in the solid (`Piece.solid`, the convex hull of the corners) of a translate by `lv a b` of the octahedron or of one of the two tetrahedra; and two such solids whose interiors meet are the same piece with the same `a`, `b` |
+| `held_of_locked` | a piece (parts `Ks`, fixed neighbours `Ns`) whose contact corners each lie on a face contact (`Touch`) and admit only the zero first-order motion is `Held`: no small rigid motion without its interior overlapping a neighbour's |
+| `Octet.octet_octahedra_held` | every octahedron of the octet's layer (every translate) is `Held` against the tetrahedra of the layer |
+| `Admiral.admiral_contacts`, `Dyskin.dyskin_contacts`, `Cubes.cubes_contacts` | the contact corners `cs_p…` of every tested piece (46, 21, 12; listed in `tested` with the number of the body) are `ContactData` of the layer `layer` |
+| `Admiral.admiral_interior`, `Dyskin.dyskin_interior`, `Cubes.cubes_interior` | every tested piece is `Surrounded`: each of its faces is on the layer's surface, inside its own body, or carries a contact |
+| `Admiral.face_pyramids_base`, `Cubes.cubes_base` | the base `base_p…` of each of the 4 free pyramids, and the bottom face of each of the 12 cubes, is `OnSurface` |
+| `Admiral.admiral_held`, `Dyskin.dyskin_held` | each of the 42 locked pieces of the Admiral layer (21 caps, 3 icosahedra, 18 pyramids) and each of the 21 blocks of Dyskin's layer is `HeldIn` its layer |
 | `Admiral.admiral_caps_locked` | the 21 interior Admiral Caps of the Admiral layer of #47 are `Locked` |
 | `Admiral.icosahedra_locked` | its 3 icosahedra are `Locked` |
 | `Admiral.face_pyramids_locked` | 18 of its face pyramids are `Locked` |
@@ -60,12 +93,21 @@ corner on `x + y + z = −2`, `td = −tu`, and their translates by `lv a b = a 
 regular octahedron and `tu`, `td` regular tetrahedra of the same edge √8 is read off the coordinates; it is not a
 compared statement.
 
+The layers of Proposition 2 are Lean objects. `Admiral.layer` has 124 bodies (68 face pyramids, 48 Admiral Caps of two
+convex parts each, 8 icosahedra), written as the list `verts` of its 145 corners and the numbers `idx` of the corners
+of each part; `Dyskin.layer` (9 × 9 tetrahedra) and `Cubes.layer` (7 × 7 cubes) are given by formulas. The number of a
+body in its layer is the number in the names `c_p…`, `cs_p…`.
+
 ## Correspondence with the paper
 
 | Paper #101 | Lean (`Challenge.lean`, namespace `HeldByShape`) |
 |---|---|
 | Proposition 1: in a single (111) layer of the octet every octahedron is locked, against slides and twists alike | `Octet.octet_octahedra_locked` (with `slideLocked_of_locked`), on the layer of `octet_faces`, `octet_layer`, `octet_shared` |
 | Proposition 1: every tetrahedron is free: it can be lifted straight out through its face on the layer's surface (`u · m = −1/3 < 0` in the paper's proof) | `Octet.octet_tetrahedra_lift` (with `slideFree_of_liftsOut`, `free_of_slideFree`) |
+| Proposition 1: the layer (octahedra and tetrahedra of the octet between two neighbouring (111) planes) | `Octet.octet_slab_tiling` |
+| The layer holds: no locked piece can move, its neighbours fixed (beyond the first-order test) | `held_of_locked`, `Octet.octet_octahedra_held`, `Admiral.admiral_held`, `Dyskin.dyskin_held` |
+| Proposition 2: the contact polygons (the exact overlap of every pair of touching faces) and the interior pieces | `Admiral.admiral_contacts`, `Admiral.admiral_interior`, `Dyskin.dyskin_contacts`, `Dyskin.dyskin_interior`, `Cubes.cubes_contacts`, `Cubes.cubes_interior` |
+| Section 3: the base of a free pyramid lies on the layer's surface | `Admiral.face_pyramids_base` (and `Cubes.cubes_base`) |
 | Proposition 2: every interior Admiral Cap locked against all small slides and twists | `Admiral.admiral_caps_locked` |
 | Proposition 2: every icosahedron locked | `Admiral.icosahedra_locked` |
 | Proposition 2: of the face pyramids tested, 18 locked and 4 free | `Admiral.face_pyramids_locked`, `Admiral.face_pyramids_free`, the four `…_slideFree_allFaces` |
@@ -74,18 +116,18 @@ compared statement.
 | Calibration: a layer of upright cubes, every cube free and lifts straight out | `Cubes.cubes_free`, the twelve `…_slideFree_allFaces`, `Cubes.cubes_exit` |
 | Slides alone and slides with twists give the same counts | `slideLocked_of_locked`, `free_of_slideFree` |
 
-Not formalised: that the exact data of Proposition 2 are the contact corners of the Admiral layer of #47, of Dyskin's
-layer and of the cube layer (they were computed in exact ℚ(φ) arithmetic by the study's Python code, with
-Sutherland–Hodgman clipping of every pair of touching faces, and enter Lean as definitions); which pieces of a layer are
-interior and tested (the outer ring is not tested); that `base_p…` is the base of the face pyramid and lies on the
-layer's surface (it is given as data: Lean proves it is a face of the piece's listed corners and that every contact
-corner lies on another face); that the translates of `oc`, `tu` and `td` fill the octet's (111)
-slab without overlap (the octet itself, from #47 and #92; Lean proves that every side face is a whole face of a
-neighbour, not that the pieces tile the slab); the conclusion that the layer holds itself together, a first-order
-statement about one piece at a time, as in the paper. `Locked` and `LiftsOut` use the face contacts only: pieces that
-meet only along an edge or at a corner give no condition, and a finite collision-free path out of the layer is not a
-compared statement. The cube calibration covers the 12 cubes of the Lean data; the
-caption of the paper's Figure 4 says nine.
+Not formalised: that `Admiral.layer` is the Admiral layer of #47, `Dyskin.layer` the layer of Dyskin et al. and
+`Cubes.layer` the cube layer (the bodies enter Lean by their exact coordinates, a finite patch of each layer; Lean
+proves that the contact data are those of these bodies, not that the bodies are the construction of #47); which pieces
+are tested (the study tests the pieces away from the rim of the patch; `…_interior` proves that every face of a tested
+piece is on the layer's surface, inside its own body or in contact, and does not say that no other piece has this
+property); the motion of several pieces at once. `Held` moves one piece with all the others fixed. A statement for the
+layer as a whole needs a joint certificate for the coupled contact conditions of all its pieces (6N unknowns for N
+pieces, each contact a condition on the difference of two motions), which the study has not computed; and a layer with
+a free rim is not rigid (the 4 free pyramids and the cubes leave it). `Held` holds for the motions within some `ε > 0`
+of the identity; `ε` is not given. `Locked`, `LiftsOut` and `Held` use the face contacts only: pieces that meet only
+along an edge or at a corner give no condition, and a finite collision-free path out of the layer is not a compared
+statement. The cube calibration covers the 12 cubes of the Lean data; the caption of the paper's Figure 4 says nine.
 
 ## Proof account
 
@@ -109,28 +151,68 @@ base and the sign of `u · n` at every listed corner, checked exactly (`chkExit`
 (`locked_scale`, …): a motion `(v, ω)` is admissible for the scaled data exactly when `(v, k ω)` is admissible for the
 data (the normal factor `m > 0` does not change a sign).
 
+**The slab** (`Rec066/OctetTiling.lean`, `octet_slab_tiling`). The forms `l₁ = x + y − z`, `l₂ = x − y + z`,
+`l₃ = −x + y + z` are cut at the values `4k − 2`. With `kᵢ = ⌊(lᵢ + 2)/4⌋` a point of the slab has `k₁ + k₂ + k₃` equal
+to `0` (it lies in the octahedron at `lv (−k₃) k₁`), `±1` (a tetrahedron) or `2` (the upper tetrahedron of the next
+cell); the three solids are the sets cut out by their face planes, and a point in the interior of a piece satisfies its
+inequalities strictly, which fixes the `kᵢ` and so the piece. The cover by the floors of coordinates follows DICTO's
+entry for #126 (`Fill.cover_of_htOk`), the tiling statement that for space of his entry for #122 (`octet_tiling`).
+
+**The contact data** (`Rec066/Geom.lean`, `Rec066/Contact.lean`, the `…Layer`, `…Pieces` and `…Held` modules). For
+every pair of parts that touch in a polygon the modules list the face `F` of the piece, the face `G` of the neighbour
+and the polygon `C` (`Rec`). `chkRec` checks exactly: the normal separates the two parts, with only `F` and `G` on the
+plane; `F`, `G` and `C` are convex polygons turning the same way (a fan of positive triangles); every corner of `C`
+lies inside `F` and `G`, is listed in `cs` and is an extreme corner of `C`; every edge of `C` has `F` or `G` on its
+inner side. Then `hull ps ∩ hull qs = hull C` (`recOK_of_chk`): a point of both parts lies on the plane, so in `hull F`
+and `hull G` (`hull_top`), so inside every edge of `C`, so in `hull C` (`poly_mem`, by the fan). Every other pair of
+parts is cut apart by a few planes (`lineOK`, directions from `dirs`) down to a set in a line. `chkSur` checks
+`Surrounded` over all triples of corners of a part. Each check is one kernel decision per piece. The records were
+written by `scripts/gen_layer.py` from the study's exact data and are rechecked in full by Lean, so the
+Sutherland–Hodgman clipping of the study is not trusted.
+
+**Beyond first order** (`Rec066/Held.lean`, `held_of_locked`). The largest first-order penetration over the contact
+corners is at least `δ (‖v‖ + ‖ω‖)` for some `δ > 0` (the unit sphere of motions is compact and a locked piece has no
+admissible motion on it). For an orthogonal `A` with skew part `S` (turning vector `ω`) and `E = A − 1`,
+`E = S − ½ EᵀE`, so `(A y − y) · n = (ω × y) · n − ½ (E y) · (E n)` and every entry of `E` is at most `2‖ω‖` once all
+are at most `1/3`: a rigid motion differs from its first-order part by a term of second order. At the contact corner
+with the largest penetration a nearby point of the contact polygon strictly inside the neighbour's face is therefore
+carried strictly across the contact plane, into the interior of the neighbour, and nearby interior points of the piece
+with it. `heldIn_of_chk` joins this to the checked contact polygons (`Touch` from `RecOK`); the octahedron of the octet
+is checked on a patch with its six tetrahedra and carried to every translate (`Held.vadd`).
+
 ## Files
 
 | file | content |
 |---|---|
-| `Challenge.lean` | the definitions and the 36 statements, every proof `sorry`; imports only Mathlib |
+| `Challenge.lean` | the definitions and the 49 statements, every proof `sorry`; imports only Mathlib |
 | `Solution.lean` | the same text, each proof taken from the library |
 | `Rec066/Lock.lean` | admissible motions, locked and free pieces, the certificate checks and their soundness; scaling and translation; faces and lifting out |
 | `Rec066/Octet.lean` | Proposition 1: the octet's (111) layer, the octahedron's certificate, the tetrahedra's exits |
+| `Rec066/OctetTiling.lean` | the slab of Proposition 1 filled without overlap |
 | `Rec066/Admiral.lean` | the Admiral layer: exact data and certificates of 46 pieces, the bases of the 4 free pyramids |
 | `Rec066/Dyskin.lean`, `Rec066/Cubes.lean` | the two calibration layers |
+| `Rec066/Geom.lean` | convex hulls of corner lists, supporting planes, convex polygons as fans |
+| `Rec066/Contact.lean` | `ContactData`, `Surrounded`, `OnSurface`, their exact checks and soundness |
+| `Rec066/Held.lean` | `Held`, `Touch`, `held_of_locked` |
+| `Rec066/HeldLayer.lean` | `HeldIn`; a locked body with checked contact data is held; more neighbours and translations |
+| `Rec066/OctetHeld.lean` | the octahedra of the octet's layer are held |
+| `Rec066/AdmiralLayer.lean`, `DyskinLayer.lean`, `CubesLayer.lean` | the bodies of the three layers |
+| `Rec066/AdmiralPieces1.lean` … `6`, `DyskinPieces1.lean`, `CubesPieces1.lean` | the contact polygons of the tested pieces and their kernel checks |
+| `Rec066/AdmiralHeld.lean`, `DyskinHeld.lean`, `CubesHeld.lean` | the statements on the layers |
 | `DictoHeptahedra/ZPhi.lean` | exact arithmetic in ℤ[φ] and its evaluation in ℝ |
 | `scripts/mk_challenge.py` | writes `Challenge.lean` and `Solution.lean` from the library text |
+| `scripts/gen_layer.py` | wrote the layer modules from the study's exact data (it needs the study's Python modules; not needed to check the entry) |
 
 The `Rec066` and `DictoHeptahedra` modules are those of DICTO's Lean library, unchanged except for the module header
 (`module`, `public import`, `@[expose] public section`); the Python generators named in their comments
 (`export_lean.py`, `lp_exact.py`) stay in the library and are not needed to check the entry. `Challenge.lean` copies their definitions and statements
-character for character, the exact data written on one line each with the spaces inside their values removed, to fit
-Palomar's caps of 1,000 lines and 100 KiB. `DictoHeptahedra/ZPhi.lean` is the same file as in DICTO's registered entries for papers #126
+character for character, the exact data written on one line each with the spaces inside their values removed and each
+normal of the contact data written by a name (`n0`, `n1`, …, defined at the head of its namespace with the same value),
+to fit Palomar's caps of 1,000 lines and 100 KiB. `DictoHeptahedra/ZPhi.lean` is the same file as in DICTO's registered entries for papers #126
 (https://github.com/DICTOR-Master/heptahedra-carbon-cages-lean, Palomar PALOMAR-2026-12-04-000069) and #136
 (https://github.com/DICTOR-Master/dicto-heptahedra-networks-lean, Palomar PALOMAR-2026-12-18-000123 v1).
 
-Toolchain `leanprover/lean4:v4.35.0-rc2`, Mathlib `v4.35.0-rc2`. The 36 theorems depend only on the axioms `propext`,
+Toolchain `leanprover/lean4:v4.35.0-rc2`, Mathlib `v4.35.0-rc2`. The 49 theorems depend only on the axioms `propext`,
 `Classical.choice` and `Quot.sound`. Neither `sorry` (outside `Challenge.lean`) nor `native_decide` is used. Every Lean
 file uses the module system.
 
@@ -157,7 +239,10 @@ angew. Math. 124, 1902). The contact polygons were computed with Sutherland–Ho
 the octahedron is from *Divina proportione* (1509). The Admiral Caps (Kaleidohedra finding F21) and the Admiral layer
 (#47) are DICTO's, with their names. The tetrahedron and octahedron interlockings inside the tetrahedral–octahedral
 honeycomb are those of R. Akpanya, T. Goertzen and A. C. Niemeyer (2024, arXiv:2405.01944); the locking of a layer of
-octahedra is known (Dyskin et al.). New in Proposition 1 is the mixed (111) layer with its split.
+octahedra is known (Dyskin et al.). New in Proposition 1 is the mixed (111) layer with its split. The octet (the
+tetrahedral–octahedral honeycomb) and its layers are classical; the proof that the layer fills its slab uses the floors
+of three coordinates, as in DICTO's entries for #126 and #122. The step from first-order locking to no finite
+motion is a standard one in rigidity theory; the proof here is written out for convex parts with polygonal contacts.
 
 ## Papers
 

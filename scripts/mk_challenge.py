@@ -3,8 +3,11 @@
 
 Every definition and every theorem statement is copied character for character from the library file named in the
 comment before its group, except that the exact data (c_p…, cs_p…, faces_p…) are written on one line each with the
-spaces inside their values removed (also the layer pieces oc, tu, td and the bases base_p…), to fit Palomar's caps of 1,000 lines and 100 KiB; the namespaces DictoHeptahedraProof and Rec066 become HeldByShape (Rec066.Admiral,
-Rec066.Dyskin and Rec066.Cubes become HeldByShape.Admiral, HeldByShape.Dyskin and HeldByShape.Cubes). Challenge.lean
+spaces inside their values removed (also the layer pieces oc, tu, td, the bases base_p… and the corners verts and
+their numbers idx of the Admiral layer), and that each normal of the contact data (cs_p…, faces_p…) is written by a
+name (n0, n1, …, defined at the head of its namespace with the same value), to fit Palomar's caps of 1,000 lines and
+100 KiB; the namespaces DictoHeptahedraProof and Rec066 become HeldByShape (Rec066.Octet, Rec066.Admiral, Rec066.Dyskin
+and Rec066.Cubes become HeldByShape.Octet, HeldByShape.Admiral, HeldByShape.Dyskin and HeldByShape.Cubes). Challenge.lean
 proves nothing (each proof is `sorry`); Solution.lean is the same text with each proof taken from the library.
 Run from the repository root: python3 scripts/mk_challenge.py
 """
@@ -67,39 +70,67 @@ def pieces(fname, thm):
 
 ADM, DYS, CUB, LOCK, ZPHI = "Rec066/Admiral.lean", "Rec066/Dyskin.lean", "Rec066/Cubes.lean", "Rec066/Lock.lean", \
     "DictoHeptahedra/ZPhi.lean"
-OCT = "Rec066/Octet.lean"
+OCT, OTIL, OHELD = "Rec066/Octet.lean", "Rec066/OctetTiling.lean", "Rec066/OctetHeld.lean"
+GEOM, CON, HELD, HLAY = "Rec066/Geom.lean", "Rec066/Contact.lean", "Rec066/Held.lean", "Rec066/HeldLayer.lean"
+
+NORMAL = re.compile(r"\((\(\(-?\d+,-?\d+\),\(-?\d+,-?\d+\),\(-?\d+,-?\d+\)\)),\(\(")
+
+
+def name_normals(lines):
+    """Write each normal of the contact data (the first entry of every pair in cs_p… and faces_p…) by a name, and
+    return the definitions of the names with the changed lines."""
+    names = {}
+
+    def sub(m):
+        if m.group(1) not in names:
+            names[m.group(1)] = f"n{len(names)}"
+        return "(" + names[m.group(1)] + ",(("
+
+    out = [NORMAL.sub(sub, ln) if ln.startswith(("def cs_p", "def faces_p")) else ln for ln in lines]
+    defs = ["-- the normals of the contact data"] + [f"def {k} : ZV := {v}" for v, k in names.items()] + [""]
+    return defs, out
 
 # (library file, Challenge namespace, library namespace, aggregate theorems, pieces with an all-faces exit theorem,
-#  the theorem that they leave along the normal of their base)
+#  the theorem that they leave along the normal of their base, the definitions of the layer written on one line,
+#  the theorems on the layer)
 LAYERS = [
     (ADM, "HeldByShape.Admiral", "Rec066.Admiral",
      ["admiral_caps_locked", "icosahedra_locked", "face_pyramids_locked", "face_pyramids_free"], ["face_pyramids_free"],
-     "face_pyramids_exit"),
-    (DYS, "HeldByShape.Dyskin", "Rec066.Dyskin", ["dyskin_tetrahedra_locked"], [], None),
-    (CUB, "HeldByShape.Cubes", "Rec066.Cubes", ["cubes_free"], ["cubes_free"], "cubes_exit"),
+     "face_pyramids_exit", ["verts", "idx"],
+     ["admiral_contacts", "admiral_interior", "face_pyramids_base", "admiral_held"]),
+    (DYS, "HeldByShape.Dyskin", "Rec066.Dyskin", ["dyskin_tetrahedra_locked"], [], None, [],
+     ["dyskin_contacts", "dyskin_interior", "dyskin_held"]),
+    (CUB, "HeldByShape.Cubes", "Rec066.Cubes", ["cubes_free"], ["cubes_free"], "cubes_exit", [],
+     ["cubes_contacts", "cubes_interior", "cubes_base"]),
 ]
 
 HEADER = '''/-!
 # Held by Shape Alone, Propositions 1 and 2: the octet's mixed (111) layer and the Admiral layer
 
-**Informal statement.** A piece with centre `c` touches fixed neighbours; each contact corner `(n, q)` is the outward
+**Informal statement.** A piece with centre `c` touches fixed neighbours; a contact corner `(n, q)` is the outward
 normal `n` of its face and a corner `q` of the contact polygon. A motion `(v, ω)` is admissible when
 `(v + ω × (q − c)) · n ≤ 0` at every contact corner; `Locked`: only zero is admissible; `SlideFree`: a nonzero slide is;
-`LiftsOut`: the slide along the outward normal of a face `b` of the piece is admissible. Coordinates are exact in `ℤ[φ]`.
+`LiftsOut`: the slide along the outward normal of a face `b` is admissible. Coordinates are exact in `ℤ[φ]`.
 
-1. Proposition 1 (`Octet`: translates of an octahedron and two tetrahedra in one (111) layer, every side face a whole
-   face of a neighbour): `octet_octahedra_locked`, `octet_tetrahedra_lift` (out through the surface face, `u · m < 0`).
-2. Proposition 2 (Admiral layer of #47): `admiral_caps_locked` (21), `icosahedra_locked` (3), `face_pyramids_locked`
-   (18), `face_pyramids_free` (4) and `face_pyramids_exit` (along the outward normal of the base, `u · m < 0`).
-3. Calibration: `dyskin_tetrahedra_locked` (21 blocks of Dyskin et al.), `cubes_free` and `cubes_exit` (12 cubes).
-4. Slides alone and with twists give the same counts; scaling by `k, m > 0` keeps `Locked`, `SlideLocked`, `Free`,
-   `SlideFree` (`locked_scale`, …; the slide statements need only `m > 0`).
+1. Proposition 1 (`Octet`): `octet_slab_tiling` (the translates of an octahedron and two tetrahedra fill the slab
+   `|x + y + z| ≤ 2`, interiors disjoint), `octet_shared`, `octet_octahedra_locked`, `octet_tetrahedra_lift`.
+2. Proposition 2 (Admiral layer of #47, `layer`): `admiral_contacts` (`ContactData`: the contact corners are the corners
+   of the polygons in which the parts of a piece meet the parts of other bodies), `admiral_interior` (`Surrounded`),
+   `admiral_caps_locked` (21), `icosahedra_locked` (3), `face_pyramids_locked` (18), `face_pyramids_free` (4),
+   `face_pyramids_exit`, `face_pyramids_base` (`OnSurface`).
+3. Calibration: Dyskin's blocks (`dyskin_contacts`, `dyskin_interior`, `dyskin_tetrahedra_locked`) and cubes
+   (`cubes_contacts`, `cubes_interior`, `cubes_free`, `cubes_exit`, `cubes_base`).
+4. Beyond first order (`Held`): `held_of_locked`, a locked piece whose contact corners lie on face contacts (`Touch`)
+   cannot make a small rigid motion without overlapping a neighbour; `admiral_held` (42), `dyskin_held` (21),
+   `octet_octahedra_held`.
+5. Slides alone and with twists give the same counts; scaling by `k, m > 0` keeps `Locked`, `SlideLocked`, `Free`,
+   `SlideFree` (`locked_scale`, …).
 
 Data: Admiral 80 times the study's frame, cubes and octet 2 times, Dyskin 1 time.
 
 **Sources.** DICTO, *Held by Shape Alone* (paper #101), Zenodo, version 1, doi:10.5281/zenodo.24030329. Interlocking
 and the tetrahedron layer: Dyskin, Estrin, Kanel-Belov and Pasternak (2001, 2003); Admiral Caps and layer: DICTO (#47).
-Definitions and statements copied from the library by `scripts/mk_challenge.py` (data on one line, spaces removed).
+Text copied from the library by `scripts/mk_challenge.py` (data on one line, spaces removed, normals named).
 The Lean code was written with Claude (Anthropic).
 -/'''
 
@@ -107,8 +138,8 @@ The Lean code was written with Claude (Anthropic).
 def build(solution):
     out = ["module", "", "public import Mathlib"]
     if solution:
-        out += ["public import Rec066.Octet", "public import Rec066.Admiral", "public import Rec066.Dyskin",
-                "public import Rec066.Cubes"]
+        out += ["public import Rec066.OctetHeld", "public import Rec066.AdmiralHeld", "public import Rec066.DyskinHeld",
+                "public import Rec066.CubesHeld"]
     out += ["", "@[expose] public section", "", HEADER, "", "namespace HeldByShape", ""]
     out += ["-- from ZPhi.lean", ""]
     for n in ["ZP", "ZV", "zpAdd", "zpNeg", "zpMul", "zvAdd", "zvNeg", "zvSmul", "gold", "ev", "evV"]:
@@ -128,20 +159,32 @@ def build(solution):
     for n in ["Face", "contacts", "IsFace", "LiftsOut", "shiftF"]:
         out += block(LOCK, n) + [""]
     out += thm(LOCK, "slideFree_of_liftsOut", " h", "Rec066")
+    out += ["-- from Geom.lean", ""] + block(GEOM, "hull") + [""] + block(GEOM, "InLine") + [""]
+    out += ["-- from Contact.lean", ""]
+    for n in ["Body", "Sep", "ContactData", "Surrounded", "OnSurface"]:
+        out += block(CON, n) + [""]
+    out += ["-- from Held.lean and HeldLayer.lean", ""]
+    for n in ["Held", "Touch", "pen"]:
+        out += block(HELD, n) + [""]
+    out += thm(HELD, "held_of_locked", " Ks Ns c cts hne htouch hlock", "Rec066")
+    out += block(HLAY, "HeldIn") + [""]
     out += ["end", "", "end HeldByShape", ""]
-    out += ["-- from Octet.lean", "namespace HeldByShape.Octet", "", "open Matrix", "",
+    out += ["-- from Octet.lean, OctetTiling.lean and OctetHeld.lean", "namespace HeldByShape.Octet", "", "open Matrix", "",
             "set_option maxRecDepth 100000", "set_option maxHeartbeats 0", ""]
     for n in ["Piece", "Piece.c", "Piece.side", "Piece.surf", "Piece.corners", "Piece.shift", "lv", "s111"]:
         out += block(OCT, n) + [""]
     for n in ["oc", "tu", "td"]:
         out += compact(block(OCT, n)) + [""]
-    out += block(OCT, "cell") + [""]
+    out += block(OCT, "cell") + [""] + block(OTIL, "Piece.solid") + [""]
     for n in ["octet_faces", "octet_layer", "octet_shared", "octet_octahedra_locked", "octet_tetrahedra_lift"]:
         out += thm(OCT, n, "", "Rec066.Octet")
+    out += thm(OTIL, "octet_slab_tiling", "", "Rec066.Octet") + thm(OHELD, "octet_octahedra_held", "", "Rec066.Octet")
     out += ["end HeldByShape.Octet", ""]
-    for fname, ns, libns, thms, exits, exitthm in LAYERS:
-        out += [f"-- from {fname.split('/')[-1]}", f"namespace {ns}", "", "open Matrix", "",
-                "set_option maxRecDepth 100000", "set_option maxHeartbeats 0", ""]
+    for fname, ns, libns, thms, exits, exitthm, onel, lthms in LAYERS:
+        lay, held = fname.replace(".lean", "Layer.lean"), fname.replace(".lean", "Held.lean")
+        whole, out = out, []
+        whole += [f"-- from {fname.split('/')[-1]}, {lay.split('/')[-1]} and {held.split('/')[-1]}", f"namespace {ns}", "",
+                  "open Matrix", "", "set_option maxRecDepth 100000", "set_option maxHeartbeats 0", ""]
         seen, exitp = [], []
         for t in thms:
             for p in pieces(fname, t):
@@ -164,7 +207,14 @@ def build(solution):
             if fname == CUB:
                 out += block(fname, "bottom") + [""]
             out += thm(fname, exitthm, "", libns)
-        out += [f"end {ns}", ""]
+        for n in onel:
+            out += compact(block(lay, n)) + [""]
+        for n in ["layer", "u", "tested"]:
+            out += block(lay, n) + [""]
+        for n in lthms:
+            out += thm(held, n, "", libns)
+        defs, out = name_normals(out)
+        out = whole + defs + out + [f"end {ns}", ""]
     return "\n".join(out)
 
 
