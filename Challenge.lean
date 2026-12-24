@@ -14,17 +14,16 @@ normal `n` of its face and a corner `q` of the contact polygon. A motion `(v, ω
 
 1. Proposition 1 (`Octet`): `octet_slab_tiling` (the translates of an octahedron and two tetrahedra fill the slab
    `|x + y + z| ≤ 2`, interiors disjoint), `octet_shared`, `octet_octahedra_locked`, `octet_tetrahedra_lift`.
-2. Proposition 2 (Admiral layer of #47, `layer`): `admiral_contacts` (`ContactData`: the contact corners are the corners
-   of the polygons in which the parts of a piece meet the parts of other bodies), `admiral_interior` (`Surrounded`),
-   `admiral_caps_locked` (21), `icosahedra_locked` (3), `face_pyramids_locked` (18), `face_pyramids_free` (4),
-   `face_pyramids_exit`, `face_pyramids_base` (`OnSurface`).
+2. Proposition 2 (Admiral layer of #47, `layer`): `icosahedra_all_locked` (all 8), `interior_caps_locked` (the 25
+   `Surrounded` caps; `rim_caps`: the other 23 are not), `kinds_listed`; `admiral_contacts` (`ContactData`: the corners
+   of the polygons in which the parts of a piece meet other bodies), `admiral_interior`, `admiral_caps_locked` (21),
+   `icosahedra_locked` (3), `face_pyramids_locked` (18), `face_pyramids_free` (4), `face_pyramids_exit`,
+   `face_pyramids_base` (`OnSurface`).
 3. Calibration: Dyskin's blocks (`dyskin_contacts`, `dyskin_interior`, `dyskin_tetrahedra_locked`) and cubes
    (`cubes_contacts`, `cubes_interior`, `cubes_free`, `cubes_exit`, `cubes_base`).
-4. Beyond first order (`Held`): `held_of_locked`, a locked piece whose contact corners lie on face contacts (`Touch`)
-   cannot make a small rigid motion without overlapping a neighbour; `admiral_held` (42), `dyskin_held` (21),
-   `octet_octahedra_held`.
-5. Slides alone and with twists give the same counts; scaling by `k, m > 0` keeps `Locked`, `SlideLocked`, `Free`,
-   `SlideFree` (`locked_scale`, …).
+4. Beyond first order (`Held`): `held_of_locked`, a locked piece with face contacts (`Touch`) has no small rigid
+   motion that avoids its neighbours; `admiral_held` (42), `dyskin_held` (21), `octet_octahedra_held`.
+5. Slides alone and with twists: same counts; scaling by `k, m > 0` keeps the four predicates (`locked_scale`, …).
 
 Data: Admiral 80 times the study's frame, cubes and octet 2 times, Dyskin 1 time.
 
@@ -592,6 +591,36 @@ theorem face_pyramids_base : ∀ p ∈ ([(12, base_p012), (42, base_p042), (50, 
 /-- No locked piece can make a small rigid motion, the other bodies fixed. -/
 theorem admiral_held : ∀ i ∈ [13, 14, 15, 18, 26, 29, 43, 44, 45, 47, 51, 52, 53, 54, 55, 56, 58, 59, 60, 61, 62,
     63, 64, 65, 69, 70, 71, 72, 73, 74, 75, 85, 91, 95, 99, 100, 101, 102, 103, 104, 105, 115], HeldIn layer i := by
+  sorry
+
+/-- The icosahedra of the layer. -/
+def icos : List ℕ := [28, 35, 58, 69, 88, 99, 110, 117]
+
+/-- The surrounded Admiral Caps of the layer. -/
+def capsIn : List ℕ :=
+  [29, 34, 39, 59, 60, 61, 62, 63, 64, 70, 71, 72, 73, 74, 75, 91, 94, 100, 101, 102, 103, 104, 105, 115, 119]
+
+/-- The Admiral Caps on the rim of the layer. -/
+def capsRim : List ℕ :=
+  [30, 31, 32, 33, 36, 37, 38, 40, 41, 89, 90, 92, 93, 111, 112, 113, 114, 116, 118, 120, 121, 122, 123]
+
+/-- The bodies of two parts (the Admiral Caps) are those of `capsIn` and `capsRim`, the bodies of one part with 12
+corners (the icosahedra) those of `icos`. -/
+theorem kinds_listed : layer.length = 124 ∧ ∀ i < 124, ((layer.getD i []).length = 2 ↔ i ∈ capsIn ++ capsRim) ∧
+    ((layer.getD i []).map List.length = [12] ↔ i ∈ icos) := by
+  sorry
+
+/-- Every icosahedron of the layer is locked on its contact corners and held. -/
+theorem icosahedra_all_locked : ∀ i ∈ icos, (∃ c cs, ContactData layer i cs ∧ Locked c cs) ∧ HeldIn layer i := by
+  sorry
+
+/-- Every surrounded Admiral Cap is locked on its contact corners and held. -/
+theorem interior_caps_locked : ∀ i ∈ capsIn,
+    (∃ c cs, ContactData layer i cs ∧ Surrounded layer u i cs ∧ Locked c cs) ∧ HeldIn layer i := by
+  sorry
+
+/-- Every other Admiral Cap has a face that is not surrounded (the rim of the layer). -/
+theorem rim_caps : ∀ i ∈ capsRim, ∃ cs, ContactData layer i cs ∧ ¬ Surrounded layer u i cs := by
   sorry
 
 end HeldByShape.Admiral

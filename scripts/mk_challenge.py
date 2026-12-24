@@ -71,6 +71,7 @@ def pieces(fname, thm):
 ADM, DYS, CUB, LOCK, ZPHI = "Rec066/Admiral.lean", "Rec066/Dyskin.lean", "Rec066/Cubes.lean", "Rec066/Lock.lean", \
     "DictoHeptahedra/ZPhi.lean"
 OCT, OTIL, OHELD = "Rec066/Octet.lean", "Rec066/OctetTiling.lean", "Rec066/OctetHeld.lean"
+ALL = "Rec066/AdmiralAll.lean"
 GEOM, CON, HELD, HLAY = "Rec066/Geom.lean", "Rec066/Contact.lean", "Rec066/Held.lean", "Rec066/HeldLayer.lean"
 
 NORMAL = re.compile(r"\((\(\(-?\d+,-?\d+\),\(-?\d+,-?\d+\),\(-?\d+,-?\d+\)\)),\(\(")
@@ -114,17 +115,16 @@ normal `n` of its face and a corner `q` of the contact polygon. A motion `(v, ω
 
 1. Proposition 1 (`Octet`): `octet_slab_tiling` (the translates of an octahedron and two tetrahedra fill the slab
    `|x + y + z| ≤ 2`, interiors disjoint), `octet_shared`, `octet_octahedra_locked`, `octet_tetrahedra_lift`.
-2. Proposition 2 (Admiral layer of #47, `layer`): `admiral_contacts` (`ContactData`: the contact corners are the corners
-   of the polygons in which the parts of a piece meet the parts of other bodies), `admiral_interior` (`Surrounded`),
-   `admiral_caps_locked` (21), `icosahedra_locked` (3), `face_pyramids_locked` (18), `face_pyramids_free` (4),
-   `face_pyramids_exit`, `face_pyramids_base` (`OnSurface`).
+2. Proposition 2 (Admiral layer of #47, `layer`): `icosahedra_all_locked` (all 8), `interior_caps_locked` (the 25
+   `Surrounded` caps; `rim_caps`: the other 23 are not), `kinds_listed`; `admiral_contacts` (`ContactData`: the corners
+   of the polygons in which the parts of a piece meet other bodies), `admiral_interior`, `admiral_caps_locked` (21),
+   `icosahedra_locked` (3), `face_pyramids_locked` (18), `face_pyramids_free` (4), `face_pyramids_exit`,
+   `face_pyramids_base` (`OnSurface`).
 3. Calibration: Dyskin's blocks (`dyskin_contacts`, `dyskin_interior`, `dyskin_tetrahedra_locked`) and cubes
    (`cubes_contacts`, `cubes_interior`, `cubes_free`, `cubes_exit`, `cubes_base`).
-4. Beyond first order (`Held`): `held_of_locked`, a locked piece whose contact corners lie on face contacts (`Touch`)
-   cannot make a small rigid motion without overlapping a neighbour; `admiral_held` (42), `dyskin_held` (21),
-   `octet_octahedra_held`.
-5. Slides alone and with twists give the same counts; scaling by `k, m > 0` keeps `Locked`, `SlideLocked`, `Free`,
-   `SlideFree` (`locked_scale`, …).
+4. Beyond first order (`Held`): `held_of_locked`, a locked piece with face contacts (`Touch`) has no small rigid
+   motion that avoids its neighbours; `admiral_held` (42), `dyskin_held` (21), `octet_octahedra_held`.
+5. Slides alone and with twists: same counts; scaling by `k, m > 0` keeps the four predicates (`locked_scale`, …).
 
 Data: Admiral 80 times the study's frame, cubes and octet 2 times, Dyskin 1 time.
 
@@ -138,7 +138,7 @@ The Lean code was written with Claude (Anthropic).
 def build(solution):
     out = ["module", "", "public import Mathlib"]
     if solution:
-        out += ["public import Rec066.OctetHeld", "public import Rec066.AdmiralHeld", "public import Rec066.DyskinHeld",
+        out += ["public import Rec066.OctetHeld", "public import Rec066.AdmiralAll", "public import Rec066.DyskinHeld",
                 "public import Rec066.CubesHeld"]
     out += ["", "@[expose] public section", "", HEADER, "", "namespace HeldByShape", ""]
     out += ["-- from ZPhi.lean", ""]
@@ -213,6 +213,11 @@ def build(solution):
             out += block(lay, n) + [""]
         for n in lthms:
             out += thm(held, n, "", libns)
+        if fname == ADM:
+            for n in ["icos", "capsIn", "capsRim"]:
+                out += block(ALL, n) + [""]
+            for n in ["kinds_listed", "icosahedra_all_locked", "interior_caps_locked", "rim_caps"]:
+                out += thm(ALL, n, "", libns)
         defs, out = name_normals(out)
         out = whole + defs + out + [f"end {ns}", ""]
     return "\n".join(out)

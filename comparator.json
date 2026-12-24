@@ -50,7 +50,11 @@
     "HeldByShape.Dyskin.dyskin_held",
     "HeldByShape.Cubes.cubes_contacts",
     "HeldByShape.Cubes.cubes_interior",
-    "HeldByShape.Cubes.cubes_base"
+    "HeldByShape.Cubes.cubes_base",
+    "HeldByShape.Admiral.kinds_listed",
+    "HeldByShape.Admiral.icosahedra_all_locked",
+    "HeldByShape.Admiral.interior_caps_locked",
+    "HeldByShape.Admiral.rim_caps"
   ],
   "definition_names": [],
   "permitted_axioms": [

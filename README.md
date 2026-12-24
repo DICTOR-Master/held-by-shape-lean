@@ -12,7 +12,9 @@ leaves `Locked`, `SlideLocked`, `Free` and `SlideFree` unchanged (`locked_scale`
 its slab without overlap (`octet_slab_tiling`); the exact data of Proposition 2 and of the calibrations are the contact
 corners of the layers, whose bodies are now Lean objects (`admiral_contacts`, `dyskin_contacts`, `cubes_contacts`, with
 `…_interior` and `…_base`); and a locked piece cannot make any small rigid motion, beyond first order
-(`held_of_locked`, `admiral_held`, `dyskin_held`, `octet_octahedra_held`). The 24 theorems of version 1 (registered as
+(`held_of_locked`, `admiral_held`, `dyskin_held`, `octet_octahedra_held`). And it proves Proposition 2 for every
+icosahedron of the Lean layer (`icosahedra_all_locked`, all 8) and for every surrounded Admiral Cap
+(`interior_caps_locked`, 25; `rim_caps`: the other 23 have a face that is not surrounded). The 24 theorems of version 1 (registered as
 PALOMAR-2026-12-21-000076) are unchanged.
 
 Author and maintainer: DICTO. The Lean code was written with Claude (Anthropic); see `formalization.yaml`, section
@@ -45,7 +47,9 @@ part). For body `i` of a layer `L`:
   the contact polygons of body `i`, each with the normal of its face;
 - `Surrounded L u i cs`: every face of every part of body `i` is on the surface of the layer (its normal along `u`,
   the whole layer on its inner side), or is shared with another part of the same body, or carries a contact corner of
-  `cs`;
+  `cs` (the condition is on the face's plane: it holds three corners of another part of the body, or a listed contact
+  corner whose normal is parallel to the face's outward normal; it does not say that the face is covered by its
+  contacts);
 - `OnSurface L u i b`: the face `b` has its normal along `u`, its corners are corners of body `i`, and the whole layer
   lies on its inner side;
 - `Held Ks Ns`: there is `ε > 0` such that every rigid motion `x ↦ A x + t` (`Aᵀ A = 1`), other than the identity,
@@ -69,14 +73,18 @@ All data are exact in ℤ[φ], φ the golden ratio (`(a, b)` is `a + bφ`). The 
 | `Admiral.admiral_contacts`, `Dyskin.dyskin_contacts`, `Cubes.cubes_contacts` | the contact corners `cs_p…` of every tested piece (46, 21, 12; listed in `tested` with the number of the body) are `ContactData` of the layer `layer` |
 | `Admiral.admiral_interior`, `Dyskin.dyskin_interior`, `Cubes.cubes_interior` | every tested piece is `Surrounded`: each of its faces is on the layer's surface, inside its own body, or carries a contact |
 | `Admiral.face_pyramids_base`, `Cubes.cubes_base` | the base `base_p…` of each of the 4 free pyramids, and the bottom face of each of the 12 cubes, is `OnSurface` |
-| `Admiral.admiral_held`, `Dyskin.dyskin_held` | each of the 42 locked pieces of the Admiral layer (21 caps, 3 icosahedra, 18 pyramids) and each of the 21 blocks of Dyskin's layer is `HeldIn` its layer |
-| `Admiral.admiral_caps_locked` | the 21 interior Admiral Caps of the Admiral layer of #47 are `Locked` |
-| `Admiral.icosahedra_locked` | its 3 icosahedra are `Locked` |
-| `Admiral.face_pyramids_locked` | 18 of its face pyramids are `Locked` |
+| `Admiral.admiral_held`, `Dyskin.dyskin_held` | each of the 42 tested pieces proved `Locked` in `Admiral.layer` (21 caps, 3 icosahedra, 18 pyramids) and each of the 21 tested blocks of `Dyskin.layer` is `HeldIn` its layer |
+| `Admiral.icosahedra_all_locked` | every icosahedron of `Admiral.layer` (all 8, the list `icos`) is `Locked` on contact corners that are `ContactData` of the layer, and is `HeldIn` the layer |
+| `Admiral.interior_caps_locked` | every surrounded Admiral Cap (the 25 of `capsIn`) has contact corners that are `ContactData`, is `Surrounded`, `Locked` and `HeldIn` the layer |
+| `Admiral.rim_caps` | each of the other 23 Admiral Caps (`capsRim`) has contact corners that are `ContactData` and is not `Surrounded` |
+| `Admiral.kinds_listed` | the layer has 124 bodies; the bodies of two parts (the Admiral Caps) are exactly those of `capsIn` and `capsRim`, the bodies of one part with 12 corners (the icosahedra) exactly those of `icos` |
+| `Admiral.admiral_caps_locked` | the 21 tested Admiral Caps of `Admiral.layer` (of its 48) are `Locked` |
+| `Admiral.icosahedra_locked` | the 3 tested icosahedra (of its 8) are `Locked` |
+| `Admiral.face_pyramids_locked` | 18 of the 22 tested face pyramids (of its 68) are `Locked` |
 | `Admiral.face_pyramids_free` | the other 4 tested face pyramids are `SlideFree` |
 | `Admiral.p012_slideFree_allFaces`, `p042_…`, `p050_…`, `p057_…` | each free pyramid has a nonzero slide admissible at every corner of every face except its base |
 | `Admiral.face_pyramids_exit` | each of the 4 free pyramids `LiftsOut` through its base (`base_p…`), and `u · m < 0` for the base's outward normal `u` and every other face normal `m`; its contact corners are among those faces' corners |
-| `Dyskin.dyskin_tetrahedra_locked` | calibration: the 21 interior blocks of the tetrahedron layer of Dyskin et al. are `Locked` |
+| `Dyskin.dyskin_tetrahedra_locked` | calibration: the 21 tested blocks of `Dyskin.layer` (of its 81) are `Locked` |
 | `Cubes.cubes_free` | calibration: the 12 tested upright cubes are `SlideFree` |
 | `Cubes.p009_slideFree_allFaces`, … (12) | each tested cube has a nonzero slide admissible at every corner of every face except its bottom face (z = 0, outward normal −e₃; the face at z = 2 is included), so the checks describe a slide toward the bottom face in these coordinates |
 | `Cubes.cubes_exit` | each of the 12 cubes `LiftsOut` through its bottom face (`bottom`: outward normal −e₃, the corners at z = 0); its contact corners are among the corners of its other faces |
@@ -105,11 +113,11 @@ body in its layer is the number in the names `c_p…`, `cs_p…`.
 | Proposition 1: in a single (111) layer of the octet every octahedron is locked, against slides and twists alike | `Octet.octet_octahedra_locked` (with `slideLocked_of_locked`), on the layer of `octet_faces`, `octet_layer`, `octet_shared` |
 | Proposition 1: every tetrahedron is free: it can be lifted straight out through its face on the layer's surface (`u · m = −1/3 < 0` in the paper's proof) | `Octet.octet_tetrahedra_lift` (with `slideFree_of_liftsOut`, `free_of_slideFree`) |
 | Proposition 1: the layer (octahedra and tetrahedra of the octet between two neighbouring (111) planes) | `Octet.octet_slab_tiling` |
-| The layer holds: no locked piece can move, its neighbours fixed (beyond the first-order test) | `held_of_locked`, `Octet.octet_octahedra_held`, `Admiral.admiral_held`, `Dyskin.dyskin_held` |
+| Section 1: a locked piece, its neighbours fixed, has no small rigid motion (proved here beyond the first-order test; the paper's sentence on the layer as a whole is not formalised, see below) | `held_of_locked`, `Octet.octet_octahedra_held`, `Admiral.admiral_held`, `Dyskin.dyskin_held` |
 | Proposition 2: the contact polygons (the exact overlap of every pair of touching faces) and the interior pieces | `Admiral.admiral_contacts`, `Admiral.admiral_interior`, `Dyskin.dyskin_contacts`, `Dyskin.dyskin_interior`, `Cubes.cubes_contacts`, `Cubes.cubes_interior` |
 | Section 3: the base of a free pyramid lies on the layer's surface | `Admiral.face_pyramids_base` (and `Cubes.cubes_base`) |
-| Proposition 2: every interior Admiral Cap locked against all small slides and twists | `Admiral.admiral_caps_locked` |
-| Proposition 2: every icosahedron locked | `Admiral.icosahedra_locked` |
+| Proposition 2: every interior Admiral Cap locked against all small slides and twists | `Admiral.interior_caps_locked` (the 25 surrounded caps of the Lean layer), `Admiral.rim_caps`, `Admiral.kinds_listed`; `Admiral.admiral_caps_locked` (the 21 tested) |
+| Proposition 2: every icosahedron locked | `Admiral.icosahedra_all_locked` (all 8 of the Lean layer); `Admiral.icosahedra_locked` (the 3 tested) |
 | Proposition 2: of the face pyramids tested, 18 locked and 4 free | `Admiral.face_pyramids_locked`, `Admiral.face_pyramids_free`, the four `…_slideFree_allFaces` |
 | Section 3 and Figure 3: a face pyramid whose base lies on the layer's surface is lifted straight out along the normal of its base (`u · m < 0`) | `Admiral.face_pyramids_exit` |
 | Calibration: Dyskin's tetrahedron layer, all 21 interior blocks locked | `Dyskin.dyskin_tetrahedra_locked` |
@@ -121,13 +129,25 @@ Not formalised: that `Admiral.layer` is the Admiral layer of #47, `Dyskin.layer`
 proves that the contact data are those of these bodies, not that the bodies are the construction of #47); which pieces
 are tested (the study tests the pieces away from the rim of the patch; `…_interior` proves that every face of a tested
 piece is on the layer's surface, inside its own body or in contact, and does not say that no other piece has this
-property); the motion of several pieces at once. `Held` moves one piece with all the others fixed. A statement for the
-layer as a whole needs a joint certificate for the coupled contact conditions of all its pieces (6N unknowns for N
-pieces, each contact a condition on the difference of two motions), which the study has not computed; and a layer with
-a free rim is not rigid (the 4 free pyramids and the cubes leave it). `Held` holds for the motions within some `ε > 0`
-of the identity; `ε` is not given. `Locked`, `LiftsOut` and `Held` use the face contacts only: pieces that meet only
-along an edge or at a corner give no condition, and a finite collision-free path out of the layer is not a compared
-statement. The cube calibration covers the 12 cubes of the Lean data; the caption of the paper's Figure 4 says nine.
+property); the motion of several pieces at once. The paper's concluding sentence, "So the Admiral layer holds itself
+together by shape alone, apart from a skin of face pyramids on its two surfaces" (abstract and Section 3), read with
+Section 1 ("each piece is held by its neighbours"), says that every piece other than the surface pyramids is locked
+with its neighbours fixed; as a statement about the layer as a whole and about all its pieces it is not formalised,
+and no statement is made for the layer with the free pyramids taken away. A joint first-order certificate for the face
+contacts does not exist: in each tetrahedron of the layer the three inner face pyramids can slide together, each along
+one edge of the base of the surface pyramid, with every face-contact condition an equality (found by exact computation
+for the 6 tetrahedra in the interior of the patch; not a Lean statement); a first-order test on the face contacts
+therefore cannot exclude this joint motion. The paper's "every icosahedron" is `icosahedra_all_locked`, for all 8
+icosahedra of `Admiral.layer`. Its "every interior Admiral Cap" is `interior_caps_locked`, for the 25 caps of the
+layer that are `Surrounded` (the 21 tested by the study and the caps 34, 39, 94 and 119), with `rim_caps` for the
+other 23, each of which has a face that is not surrounded because the patch ends there; of these 23, the caps 111 and
+113 are locked in the patch all the same (library theorems, not compared) and the other 21 are not, the patch lacking
+their outer neighbours, and nothing is stated about them in a larger layer. Of the 68 face pyramids 22 are tested; of
+the 81 blocks 21; of the 49 cubes 12. `Held` moves one piece with all the others fixed. A layer with a free rim is not
+rigid (the 4 free pyramids and the cubes leave it). `Held` holds for the motions within some `ε > 0` of the identity;
+`ε` is not given. `Locked`, `LiftsOut` and `Held` use the face contacts only: pieces that meet only along an edge or
+at a corner give no condition, and a finite collision-free path out of the layer is not a compared statement. The cube
+calibration covers the 12 cubes of the Lean data; the caption of the paper's Figure 4 says nine.
 
 ## Proof account
 
@@ -166,7 +186,7 @@ lies inside `F` and `G`, is listed in `cs` and is an extreme corner of `C`; ever
 inner side. Then `hull ps ∩ hull qs = hull C` (`recOK_of_chk`): a point of both parts lies on the plane, so in `hull F`
 and `hull G` (`hull_top`), so inside every edge of `C`, so in `hull C` (`poly_mem`, by the fan). Every other pair of
 parts is cut apart by a few planes (`lineOK`, directions from `dirs`) down to a set in a line. `chkSur` checks
-`Surrounded` over all triples of corners of a part. Each check is one kernel decision per piece. The records were
+`Surrounded` over all triples of corners of a part; `chkNotSur` checks one face that is not surrounded. Each check is one kernel decision per piece. The records were
 written by `scripts/gen_layer.py` from the study's exact data and are rechecked in full by Lean, so the
 Sutherland–Hodgman clipping of the study is not trusted.
 
@@ -184,7 +204,7 @@ is checked on a patch with its six tetrahedra and carried to every translate (`H
 
 | file | content |
 |---|---|
-| `Challenge.lean` | the definitions and the 49 statements, every proof `sorry`; imports only Mathlib |
+| `Challenge.lean` | the definitions and the 53 statements, every proof `sorry`; imports only Mathlib |
 | `Solution.lean` | the same text, each proof taken from the library |
 | `Rec066/Lock.lean` | admissible motions, locked and free pieces, the certificate checks and their soundness; scaling and translation; faces and lifting out |
 | `Rec066/Octet.lean` | Proposition 1: the octet's (111) layer, the octahedron's certificate, the tetrahedra's exits |
@@ -199,9 +219,11 @@ is checked on a patch with its six tetrahedra and carried to every translate (`H
 | `Rec066/AdmiralLayer.lean`, `DyskinLayer.lean`, `CubesLayer.lean` | the bodies of the three layers |
 | `Rec066/AdmiralPieces1.lean` … `6`, `DyskinPieces1.lean`, `CubesPieces1.lean` | the contact polygons of the tested pieces and their kernel checks |
 | `Rec066/AdmiralHeld.lean`, `DyskinHeld.lean`, `CubesHeld.lean` | the statements on the layers |
+| `Rec066/AdmiralMore.lean`, `AdmiralMorePieces1.lean` … `4` | the 5 other icosahedra and 27 other Admiral Caps: contact corners, certificates, contact polygons and checks |
+| `Rec066/AdmiralAll.lean` | every icosahedron, every surrounded cap, the caps of the rim |
 | `DictoHeptahedra/ZPhi.lean` | exact arithmetic in ℤ[φ] and its evaluation in ℝ |
 | `scripts/mk_challenge.py` | writes `Challenge.lean` and `Solution.lean` from the library text |
-| `scripts/gen_layer.py` | wrote the layer modules from the study's exact data (it needs the study's Python modules; not needed to check the entry) |
+| `scripts/gen_layer.py`, `scripts/gen_more.py` | wrote the layer modules from the study's exact data (it needs the study's Python modules; not needed to check the entry) |
 
 The `Rec066` and `DictoHeptahedra` modules are those of DICTO's Lean library, unchanged except for the module header
 (`module`, `public import`, `@[expose] public section`); the Python generators named in their comments
@@ -212,7 +234,7 @@ to fit Palomar's caps of 1,000 lines and 100 KiB. `DictoHeptahedra/ZPhi.lean` is
 (https://github.com/DICTOR-Master/heptahedra-carbon-cages-lean, Palomar PALOMAR-2026-12-04-000069) and #136
 (https://github.com/DICTOR-Master/dicto-heptahedra-networks-lean, Palomar PALOMAR-2026-12-18-000123 v1).
 
-Toolchain `leanprover/lean4:v4.35.0-rc2`, Mathlib `v4.35.0-rc2`. The 49 theorems depend only on the axioms `propext`,
+Toolchain `leanprover/lean4:v4.35.0-rc2`, Mathlib `v4.35.0-rc2`. The 53 theorems depend only on the axioms `propext`,
 `Classical.choice` and `Quot.sound`. Neither `sorry` (outside `Challenge.lean`) nor `native_decide` is used. Every Lean
 file uses the module system.
 

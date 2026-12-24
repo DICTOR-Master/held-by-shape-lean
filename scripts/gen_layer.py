@@ -133,6 +133,35 @@ def lst(xs): return '[' + ', '.join(xs) + ']'
 def wrap(s): return '\n'.join(textwrap.wrap(s, 116, subsequent_indent='    ', break_long_words=False))
 
 
+def piece_recs(ds, bodies, BF, dirs, N, i):
+    """the contact records of body i and the cutting directions of its other pairs of parts"""
+    recs = []; sepc = []
+    for pa, part in enumerate(bodies[i]):
+        row = []
+        for j in range(len(bodies)):
+            if j == i: row.append([]); continue
+            rj = []
+            for pb, partb in enumerate(bodies[j]):
+                got = None
+                for (na, da, Fa) in BF[i][pa]:
+                    for (nb, db, Fb) in BF[j][pb]:
+                        if not iszero(cross(na, nb)) or dot(na, nb).sign() >= 0: continue
+                        if dot(na, Fb[0]) != da: continue
+                        C = clip(Fa, Fb, na)
+                        if C: got = (intnormal(na), [sc(v, N) for v in Fa], [sc(v, N) for v in Fb[::-1]], [sc(v, N) for v in C])
+                if got:
+                    n, F, G, C = got
+                    recs.append(f'⟨{pa}, {j}, {pb}, {zv(n)}, {lst(zv(v) for v in F)}, {lst(zv(v) for v in G)}, {lst(zv(v) for v in C)}⟩')
+                    rj.append([])
+                else:
+                    cert = find_cert(part, partb, dirs, cands)
+                    assert cert is not None, (ds, i, pa, j, pb)
+                    rj.append(cert)
+            row.append(rj)
+        sepc.append(row)
+    return recs, sepc
+
+
 HDR = ('module\n\n{imports}\n\n@[expose] public section\n\n/-! {doc} -/\n\nnamespace Rec066.{pre}\n\n'
        'open DictoHeptahedraProof Rec066\n\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\n')
 
@@ -182,30 +211,7 @@ def emit(ds):
     P = []
     for r in res:
         i = r['i']; tag = f'p{i:03d}'
-        recs = []; sepc = []
-        for pa, part in enumerate(bodies[i]):
-            row = []
-            for j in range(len(bodies)):
-                if j == i: row.append([]); continue
-                rj = []
-                for pb, partb in enumerate(bodies[j]):
-                    got = None
-                    for (na, da, Fa) in BF[i][pa]:
-                        for (nb, db, Fb) in BF[j][pb]:
-                            if not iszero(cross(na, nb)) or dot(na, nb).sign() >= 0: continue
-                            if dot(na, Fb[0]) != da: continue
-                            C = clip(Fa, Fb, na)
-                            if C: got = (intnormal(na), [sc(v, N) for v in Fa], [sc(v, N) for v in Fb[::-1]], [sc(v, N) for v in C])
-                    if got:
-                        n, F, G, C = got
-                        recs.append(f'⟨{pa}, {j}, {pb}, {zv(n)}, {lst(zv(v) for v in F)}, {lst(zv(v) for v in G)}, {lst(zv(v) for v in C)}⟩')
-                        rj.append([])
-                    else:
-                        cert = find_cert(part, partb, dirs, cands)
-                        assert cert is not None, (ds, i, pa, j, pb)
-                        rj.append(cert)
-                row.append(rj)
-            sepc.append(row)
+        recs, sepc = piece_recs(ds, bodies, BF, dirs, N, i)
         s = (f'\ndef recs_{tag} : List Rec :=\n  [' + ',\n   '.join(recs) + ']\n'
              f'def sep_{tag} : List (List (List (List ℕ))) :=\n  ' + str(sepc).replace(' ', '') + '\n'
              f'theorem {tag}_chk : chkBody layerLit {i} cs_{tag} recs_{tag} dirs sep_{tag} = true := by decide +kernel\n'
@@ -260,5 +266,6 @@ def emit(ds):
     pickle.dump({'bodies': bodies, 'tags': tags, 'N': N, 'mods': mods, 'locked': locked}, open(os.path.join(OUT, f'{ds}-layer.pkl'), 'wb'))
 
 
-for ds in sys.argv[3:] or list(SETS):
-    emit(ds)
+if __name__ == '__main__':
+    for ds in sys.argv[3:] or list(SETS):
+        emit(ds)

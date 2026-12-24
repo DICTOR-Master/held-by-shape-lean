@@ -14,7 +14,7 @@ project:
     twists, and that of the face pyramids tested 18 are locked and 4 are
     free; the test is calibrated on the tetrahedron layer of Dyskin et al.
     (all 21 interior blocks locked) and on a layer of upright cubes (every
-    cube free). This entry proves Propositions 1 and 2 and both calibrations in
+    cube free). This entry proves Proposition 1; Proposition 2 for the Lean layer (all 8 icosahedra, the 25 surrounded Admiral Caps, the 22 tested face pyramids); and both calibrations for their tested pieces (21 blocks, 12 cubes) in
     Lean; version 2 (version 1 is registered as PALOMAR-2026-12-21-000076,
     its 24 theorems unchanged) adds Proposition 1, the exit of each free
     piece along the outward normal of its base, the invariance of
@@ -39,7 +39,7 @@ project:
     by translation of the layer, by hand). Not formalised:
     that the bodies of the three layers, given by exact coordinates, are
     the constructions of the sources, and the motion of several pieces at
-    once.
+    once, so the paper's sentence that the Admiral layer as a whole holds itself together is not proved.
   authors:
     - name: "DICTO"
       orcid: "0009-0001-2620-2036"
@@ -81,7 +81,11 @@ sources:
       admiral_contacts, dyskin_contacts and cubes_contacts, with
       admiral_interior, dyskin_interior, cubes_interior,
       face_pyramids_base and cubes_base; beyond first order, held_of_locked,
-      octet_octahedra_held, admiral_held and dyskin_held. The Admiral Caps
+      octet_octahedra_held, admiral_held and dyskin_held. "Every
+      icosahedron" is icosahedra_all_locked (all 8 of the Lean layer);
+      "every interior Admiral Cap" is interior_caps_locked (the 25
+      surrounded caps), with rim_caps and kinds_listed. The paper's sentence
+      on the layer as a whole is not formalised. The Admiral Caps
       and the Admiral layer, and their names, are DICTO's. Not formalised:
       that the bodies of the layers, given by exact coordinates, are the
       constructions of the sources; the motion of several pieces at once.
@@ -159,7 +163,7 @@ related_formalizations:
 
 status:
   scope: >-
-    Formalised (Challenge, 49 theorems): Proposition 1, octet_octahedra_locked
+    Formalised (Challenge, 53 theorems): Proposition 1, octet_octahedra_locked
     (every octahedron of the octet's (111) layer, every translate) and
     octet_tetrahedra_lift (every tetrahedron, both kinds, every translate,
     lifts out through its face on the layer's surface with u . m < 0), on
@@ -184,15 +188,20 @@ status:
     the layer's surface); held_of_locked (a locked piece with face contacts
     cannot make any small rigid motion without overlapping a fixed
     neighbour), octet_octahedra_held (every octahedron of the octet's
-    layer), admiral_held (the 42 locked pieces) and dyskin_held (the 21
-    blocks). Not formalised: that the bodies of the three layers, which
+    layer), admiral_held (the 42 tested pieces proved locked) and dyskin_held (the 21
+    tested blocks); icosahedra_all_locked (all 8 icosahedra of the layer:
+    contact data, locked, held), interior_caps_locked (the 25 surrounded
+    Admiral Caps: contact data, surrounded, locked, held), rim_caps (the
+    other 23 caps have a face that is not surrounded) and kinds_listed (the
+    lists are all the caps and all the icosahedra). Not formalised: that the bodies of the three layers, which
     enter Lean by exact coordinates (124, 81 and 49 bodies), are the
     constructions of the sources; which pieces are tested (the study's
-    choice); the motion of several pieces at once (Held moves one piece with
-    the others fixed; a statement for the whole layer needs a joint
-    certificate for the coupled contact conditions, which the study has not
-    computed); a finite collision-free path out of the layer for the free
-    pieces.
+    choice: 46 of 124 bodies; 21 of 81 blocks; 12 of 49 cubes); the 21 caps
+    of the rim that are not locked in the patch, which lacks their outer
+    neighbours; the motion of several pieces at once (Held moves one piece with
+    the others fixed; a joint first-order certificate for the face
+    contacts does not exist); a finite collision-free path out of the
+    layer for the free pieces.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -229,11 +238,12 @@ automation:
     certificate; the octet's tetrahedron claimed locked with the
     octahedron's certificate; the octet's octahedron claimed to lift out
     through its top face; a free pyramid claimed to leave along the
-    reversed normal of its base) were each rejected, as were five altered
+    reversed normal of its base) were each rejected, as were seven altered
     data of the layer checks (a contact corner moved; a contact corner left
     out; a piece of the rim claimed surrounded; a pyramid with a contact
     face left out claimed surrounded; the base of a free pyramid claimed on
-    the surface for another body). No independent human line-by-line audit
+    the surface for another body; a surrounded cap claimed to have an open
+    face; a cap of the rim claimed surrounded). No independent human line-by-line audit
     of the Lean code has been made.
 
 fidelity:
@@ -258,10 +268,18 @@ fidelity:
     SlideFree and Free. (6) The layers of Proposition 2 are finite patches
     given by exact coordinates (124, 81 and 49 bodies); a body is a list of
     convex parts (an Admiral Cap has two), and contact, interior and held
-    statements are about the convex hulls of these parts. (7) "Holds
-    itself together" is proved as Held: one piece, all others fixed, every
-    rigid motion within some epsilon of the identity; contacts are the face
-    contacts.
+    statements are about the convex hulls of these parts. (7) The paper's sentence "So the Admiral layer holds itself together by
+    shape alone, apart from a skin of face pyramids on its two surfaces" is
+    about the layer as a whole and is not proved. What is proved is Held,
+    for each locked piece separately (the 42 tested pieces, the 5 other
+    icosahedra and the 4 other surrounded caps): one piece, all others
+    fixed, every rigid motion within some epsilon of the identity; contacts
+    are the face contacts. A joint first-order certificate for the face
+    contacts does not exist: the three inner face pyramids of a tetrahedron
+    can slide together with every face-contact condition an equality (exact
+    computation, not a Lean statement). (8) "Interior" is Surrounded, a
+    condition on the planes of the faces; 25 Admiral Caps of the Lean layer
+    are surrounded, the 21 tested by the study and 4 more.
 
 review:
   status: "self-assessed"
@@ -438,7 +456,7 @@ alignment:
       lean: "HeldByShape.Octet.octet_slab_tiling"
       module: "Challenge"
       status: "proved"
-    - source: "#101, the layer holds: a locked piece cannot make any small rigid motion (general statement)"
+    - source: "#101, Section 1 (a locked piece, its neighbours fixed, has no small rigid motion; general statement, beyond first order)"
       lean: "HeldByShape.held_of_locked"
       module: "Challenge"
       status: "proved"
@@ -484,6 +502,25 @@ alignment:
       status: "proved"
     - source: "#101, calibration (layer of upright cubes, bottom faces on the surface)"
       lean: "HeldByShape.Cubes.cubes_base"
+      module: "Challenge"
+      status: "proved"
+    - source: "#101, Proposition 2 (every icosahedron locked)"
+      lean: "HeldByShape.Admiral.icosahedra_all_locked"
+      module: "Challenge"
+      status: "proved"
+      note: "All 8 icosahedra of the Lean layer; contact data, locked, held."
+    - source: "#101, Proposition 2 (every interior Admiral Cap locked)"
+      lean: "HeldByShape.Admiral.interior_caps_locked"
+      module: "Challenge"
+      status: "proved"
+      note: "The 25 surrounded caps of the Lean layer; contact data, surrounded, locked, held."
+    - source: "#101, Proposition 2 (the Admiral Caps that are not interior)"
+      lean: "HeldByShape.Admiral.rim_caps"
+      module: "Challenge"
+      status: "proved"
+      note: "The other 23 caps: each has a face that is not surrounded."
+    - source: "#101, Proposition 2 (the icosahedra and the Admiral Caps of the layer)"
+      lean: "HeldByShape.Admiral.kinds_listed"
       module: "Challenge"
       status: "proved"
 

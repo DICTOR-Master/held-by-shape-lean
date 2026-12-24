@@ -486,6 +486,53 @@ theorem surrounded_of_chk {L : List Body} {u : ZV} {i : ℕ} {cs : List Contact}
     · have := ev_pos h2; rwa [← dot_ev, en] at this
     · have := congrArg ev h3; rwa [← dot_ev, ← dot_ev, en] at this
 
+/-- The exact check that body `i` is not `Surrounded`: the plane through the corners `a`, `b`, `c` of its part `ps` has
+`ps` on its inner side, is not on the surface of the layer, holds no three such corners of another part and no listed
+contact corner with a parallel normal. -/
+def chkNotSur (L : List Body) (u : ZV) (i : ℕ) (cs : List Contact) (ps : List ZV) (a b c : ZV) : Bool :=
+  (L.getD i []).contains ps && ps.contains a && ps.contains b && ps.contains c &&
+  vf (zvCross (zvSub b a) (zvSub c a)) fun n =>
+    zpPos (zvDot n n) && ps.all (fun q => zpNonneg (zpSub (zvDot n a) (zvDot n q))) &&
+    (zpPos (zvDot (zvCross n u) (zvCross n u)) ||
+      L.any (fun B => B.any (fun qs => qs.any (fun q => zpPos (zpSub (zvDot n q) (zvDot n a)))))) &&
+    (L.getD i []).all (fun qs => decide (qs = ps) || !(qs.contains a && qs.contains b && qs.contains c)) &&
+    cs.all (fun p => zpPos (zvDot (zvCross p.1 n) (zvCross p.1 n)) || zpNonneg (zpNeg (zvDot p.1 n)) ||
+      zpPos (zpSub (zvDot n p.2) (zvDot n a)) || zpPos (zpSub (zvDot n a) (zvDot n p.2)))
+
+lemma ne_zero_of_sq {w : ZV} (h : zpPos (zvDot w w) = true) : evV w ≠ 0 := by
+  intro h0
+  have := ev_pos h
+  rw [← dot_ev, h0, dotProduct_zero] at this
+  exact lt_irrefl _ this
+
+theorem not_surrounded_of_chk {L : List Body} {u : ZV} {i : ℕ} {cs : List Contact} {ps : List ZV} {a b c : ZV}
+    (h : chkNotSur L u i cs ps a b c = true) : ¬ Surrounded L u i cs := by
+  simp only [chkNotSur, vf_eq, Bool.and_eq_true, Bool.or_eq_true, List.all_eq_true, List.any_eq_true,
+    decide_eq_true_eq, List.contains_iff_mem, Bool.not_eq_true'] at h
+  obtain ⟨⟨⟨⟨hps, ha⟩, hb⟩, hc⟩, ⟨⟨⟨hnn, hin⟩, hsurf⟩, hsib⟩, hcs⟩ := h
+  intro hS
+  have en : evV (zvCross (zvSub b a) (zvSub c a)) = (evV b - evV a) ⨯₃ (evV c - evV a) := by
+    rw [evV_cross, evV_sub, evV_sub]
+  have hn0 := ne_zero_of_sq hnn
+  have hin' : ∀ q ∈ ps, evV (zvCross (zvSub b a) (zvSub c a)) ⬝ᵥ evV q ≤
+      evV (zvCross (zvSub b a) (zvSub c a)) ⬝ᵥ evV a := fun q hq => by
+    have := ev_nonneg (hin q hq); rw [ev_sub, ← dot_ev, ← dot_ev] at this; linarith
+  rcases hS ps hps a ha b hb c hc _ en hn0 hin' with ⟨h1, h2⟩ | ⟨qs, hqs, hne, h1, h2, h3⟩ | ⟨p, hp, h1, h2, h3⟩
+  · rcases hsurf with h | ⟨B, hB, qs, hqs, q, hq, hv⟩
+    · exact ne_zero_of_sq h (by rw [evV_cross]; exact h1)
+    · have := ev_pos hv; rw [ev_sub, ← dot_ev, ← dot_ev] at this
+      linarith [h2 B hB qs hqs q hq]
+  · rcases hsib qs hqs with h | h
+    · exact hne h
+    · have : (qs.contains a && qs.contains b && qs.contains c) = true := by
+        simp only [Bool.and_eq_true, List.contains_iff_mem]; exact ⟨⟨h1, h2⟩, h3⟩
+      rw [this] at h; exact Bool.noConfusion h
+  · rcases hcs p hp with ((h | h) | h) | h
+    · exact ne_zero_of_sq h (by rw [evV_cross]; exact h1)
+    · have := ev_nonneg h; rw [ev_neg, ← dot_ev] at this; linarith
+    · have := ev_pos h; rw [ev_sub, ← dot_ev, ← dot_ev] at this; linarith
+    · have := ev_pos h; rw [ev_sub, ← dot_ev, ← dot_ev] at this; linarith
+
 /-- The face `b` of body `i` lies on the surface of the layer: its normal is along `u`, its corners are corners of
 body `i`, and the whole layer lies on its inner side. -/
 def OnSurface (L : List Body) (u : ZV) (i : ℕ) (b : Face) : Prop :=
