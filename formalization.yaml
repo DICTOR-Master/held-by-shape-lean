@@ -284,7 +284,15 @@ fidelity:
     computation for 6 tetrahedra; library theorem
     Rec066.Admiral.trio_slide_blocked for face pyramid 13, not compared).
     The pyramids are held by edge contacts, which Locked and Held do not
-    use. (8) "Interior" is Surrounded, a
+    use. For the 64 surrounded pieces that are not surface pyramids
+    moving at once, rim and surface pyramids fixed: a first-order motion
+    that presses into no face contact keeps every face contact tight
+    (library theorem Rec066.Admiral.joint_tight, not compared; the rows are
+    computed face contacts, not proved in Lean to be those of the layer);
+    the tight motions are the combinations of the six slides (exact
+    computation, rank 378 of 384); each slide is blocked on an edge. So
+    there is no joint first-order motion once edge contacts count; a Lean
+    statement for finite joint motions is not given. (8) "Interior" is Surrounded, a
     condition on the planes of the faces; 25 Admiral Caps of the Lean layer
     are surrounded, the 21 tested by the study and 4 more.
 

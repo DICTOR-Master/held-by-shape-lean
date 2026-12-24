@@ -141,20 +141,29 @@ moved by any part of it, in either direction, each of the three pyramids overlap
 it meets only along an edge (exact computation for the 6 tetrahedra; for face pyramid 13 it is the library theorem
 `Rec066.Admiral.trio_slide_blocked`, not compared: for every 0 < s ≤ 1 the pyramid moved by s times the slide, of
 length 0.45 of its longest edge, or by s times the opposite slide, overlaps an icosahedron). So the three pyramids are
-held by edge contacts, which `Locked` and `Held` do not use. With these six slides excluded, a floating-point
-computation finds no other joint first-order motion of the 64 surrounded pieces that are not surface pyramids, the rim
-and the surface pyramids fixed (the contact conditions have a positive combination equal to zero, and rank 378 of
-384); this is not exact and not a Lean statement. The paper's "every icosahedron" is `icosahedra_all_locked`, for all
-8 icosahedra of `Admiral.layer`. Its "every interior Admiral Cap" is `interior_caps_locked`, for the 25 caps of the
-layer that are `Surrounded` (the 21 tested by the study and the caps 34, 39, 94 and 119), with `rim_caps` for the
-other 23, each of which has a face that is not surrounded because the patch ends there; of these 23, the caps 111 and
-113 are locked in the patch all the same (library theorems, not compared) and the other 21 are not, the patch lacking
-their outer neighbours, and nothing is stated about them in a larger layer. Of the 68 face pyramids 22 are tested; of
-the 81 blocks 21; of the 49 cubes 12. `Held` moves one piece with all the others fixed. A layer with a free rim is not
-rigid (the 4 free pyramids and the cubes leave it). `Held` holds for the motions within some `ε > 0` of the identity;
-`ε` is not given. `Locked`, `LiftsOut` and `Held` use the face contacts only: pieces that meet only along an edge or
-at a corner give no condition, and a finite collision-free path out of the layer is not a compared statement. The cube
-calibration covers the 12 cubes of the Lean data; the caption of the paper's Figure 4 says nine.
+held by edge contacts, which `Locked` and `Held` do not use. For the 64 surrounded pieces that are not surface
+pyramids moving at once, the rim and the surface pyramids fixed, the result at first order is exact, in three steps.
+(i) A first-order motion of the 64 pieces that presses into none of their 828 face-contact corners keeps every one of
+them tight: library theorem `Rec066.Admiral.joint_tight`, not compared (positive multipliers in Z[φ] whose forces and
+torques cancel on every piece; Lean checks the multipliers on the rows written by `scripts/gen_joint.py` and does not
+prove that these rows are the face contacts of `Admiral.layer`). (ii) The motions that keep every face contact tight
+are the combinations of the six slides: exact computation (the contact conditions have rank 378 of 384, by a minor of
+that size that is not zero modulo a prime, and the six slides lie in their kernel); not a Lean statement. (iii) Each
+slide is blocked on an edge, as above. So the 64 pieces have no joint first-order motion once the edge contacts count,
+which supports the paper's sentence; the sentence itself stays not formalised, since a Lean statement for finite joint
+motions (a joint `Held`) is not given: an edge contact gives a condition with two alternatives, which is not one row
+of a certificate, and the step from first order to finite motions is proved here for one piece only. The paper's
+"every icosahedron" is `icosahedra_all_locked`, for all 8 icosahedra of `Admiral.layer`. Its "every interior Admiral
+Cap" is `interior_caps_locked`, for the 25 caps of the layer that are `Surrounded` (the 21 tested by the study and the
+caps 34, 39, 94 and 119), with `rim_caps` for the other 23, each of which has a face that is not surrounded because
+the patch ends there; of these 23, the caps 111 and 113 are locked in the patch all the same (library theorems, not
+compared) and the other 21 are not, the patch lacking their outer neighbours, and nothing is stated about them in a
+larger layer. Of the 68 face pyramids 22 are tested; of the 81 blocks 21; of the 49 cubes 12. `Held` moves one piece
+with all the others fixed. A layer with a free rim is not rigid (the 4 free pyramids and the cubes leave it). `Held`
+holds for the motions within some `ε > 0` of the identity; `ε` is not given. `Locked`, `LiftsOut` and `Held` use the
+face contacts only: pieces that meet only along an edge or at a corner give no condition, and a finite collision-free
+path out of the layer is not a compared statement. The cube calibration covers the 12 cubes of the Lean data; the
+caption of the paper's Figure 4 says nine.
 
 ## Proof account
 
@@ -228,10 +237,11 @@ is checked on a patch with its six tetrahedra and carried to every translate (`H
 | `Rec066/AdmiralHeld.lean`, `DyskinHeld.lean`, `CubesHeld.lean` | the statements on the layers |
 | `Rec066/AdmiralMore.lean`, `AdmiralMorePieces1.lean` … `4` | the 5 other icosahedra and 27 other Admiral Caps: contact corners, certificates, contact polygons and checks |
 | `Rec066/AdmiralAll.lean` | every icosahedron, every surrounded cap, the caps of the rim |
+| `Rec066/Joint.lean`, `Rec066/AdmiralJoint.lean` | not compared: several pieces moving at once to first order (`joint_tight_of_chk`), and the 64 surrounded pieces of the Admiral layer that are not surface pyramids (`joint_tight`) |
 | `Rec066/Slide.lean`, `Rec066/AdmiralTrio.lean` | not compared: a slide that makes two touching convex bodies overlap (`slide_overlap_of_chk`), and the joint slide of three face pyramids blocked by an icosahedron on an edge (`trio_slide_blocked`) |
 | `DictoHeptahedra/ZPhi.lean` | exact arithmetic in ℤ[φ] and its evaluation in ℝ |
 | `scripts/mk_challenge.py` | writes `Challenge.lean` and `Solution.lean` from the library text |
-| `scripts/gen_layer.py`, `scripts/gen_more.py`, `scripts/gen_trio.py` | wrote the layer modules from the study's exact data (it needs the study's Python modules; not needed to check the entry) |
+| `scripts/gen_layer.py`, `scripts/gen_more.py`, `scripts/gen_trio.py`, `scripts/gen_joint.py` | wrote the layer modules from the study's exact data (it needs the study's Python modules; not needed to check the entry) |
 
 The `Rec066` and `DictoHeptahedra` modules are those of DICTO's Lean library, unchanged except for the module header
 (`module`, `public import`, `@[expose] public section`); the Python generators named in their comments
