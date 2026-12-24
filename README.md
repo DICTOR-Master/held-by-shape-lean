@@ -5,8 +5,8 @@ Layer and the Admiral Layer*** (paper #101, Zenodo, version 1, DICTO DOI: 10.528
 calibrations of Proposition 2.
 
 Version 2 (24 December 2026) adds Proposition 1 (in one (111) layer of the octet every octahedron is locked and every
-tetrahedron lifts straight out through its face on the layer's surface), states that each free piece leaves along the
-outward normal of its base (`face_pyramids_exit`, `cubes_exit`), and states that scaling the data by positive factors
+tetrahedron lifts straight out through its face on the layer's surface), states that for each free piece the motion along the
+outward normal of its base is admissible at first order (`face_pyramids_exit`, `cubes_exit`), and states that scaling the data by positive factors
 leaves `Locked`, `SlideLocked`, `Free` and `SlideFree` unchanged (`locked_scale`, `slideLocked_scale`, `free_scale`,
 `slideFree_scale`). It also proves three things that were read from the data before: the layer of Proposition 1 fills
 its slab without overlap (`octet_slab_tiling`); the exact data of Proposition 2 and of the calibrations are the contact
@@ -166,9 +166,11 @@ other 23, each of which has a face that is not surrounded (they lie on the rim o
 the study's exact linear programs (not a Lean statement), the patch lacking their outer neighbours, and nothing is
 stated about them in a larger layer. Of the 68 face pyramids 22 are tested; of the 81 blocks 21; of the 49 cubes 12.
 `Held` moves one piece with all the others fixed. A layer with a free rim is not rigid (the 4 free pyramids and the
-cubes leave it). `Held` holds for the motions within some `ε > 0` of the identity; `ε` is not given. `Locked`,
-`LiftsOut` and `Held` use the face contacts only: pieces that meet only along an edge or at a corner give no
-condition, and a finite collision-free path out of the layer is not a compared statement. The cube calibration covers
+cubes leave it). `Held` holds for the motions within some `ε > 0` of the identity; `ε` is not given. `Locked`
+and `LiftsOut` use the face contacts only: pieces that meet only along an edge or at a corner give no condition.
+`Held` itself tests every fixed neighbour in its input for interior overlap, including neighbours touching only along an
+edge or at a corner; the restriction to face contacts is in the certificates and in the sufficient criterion
+`held_of_locked`, whose `Touch` hypotheses come from the checked contact polygons. Also, and a finite collision-free path out of the layer is not a compared statement. The cube calibration covers
 the 12 cubes of the Lean data; the caption of the paper's Figure 4 says nine.
 
 ## Proof account
@@ -182,9 +184,12 @@ contact corner. Every check is a decision on ℤ[φ] pairs, decided by the kerne
 `a + bφ` is decided exactly through the norm `a² + ab − b²` (`DictoHeptahedra/ZPhi.lean`, `ev_pos`). The certificates
 (`cert_p…`, `u_p…`) were found by exact linear programming in the study and are rechecked in full by Lean.
 
-**Proposition 1** (`Rec066/Octet.lean`). The octahedron's twelve certificates (`cert_oc`) are the paper's argument in
-exact form: the three rows of one face add up to `(3m, 0)`, so two faces give `±eᵢ` for `v`; the rows of a corner `r` of
-the face `m` and of the corner `−r` of the face `−m` add up to `(0, 2 r × m)`, and two such pairs give `±eᵢ` for `ω`.
+**Proposition 1** (`Rec066/Octet.lean`). The octahedron's twelve certificates (`cert_oc`) are
+nonnegative combinations of contact rows, written by the generator and checked by Lean to give `±eᵢ` for `v` and for `ω`;
+the stored combinations are the generator's and are not the following construction. The paper's argument is a separate
+proof of the same fact: the three rows of one face add up to `(3m, 0)`, so two faces give `±eᵢ` for `v`; the rows of a
+corner `r` of the face `m` and of the corner `−r` of the face `−m` add up to `(0, 2 r × m)`, and two such pairs give `±eᵢ`
+for `ω`.
 `locked_shift` carries the octahedron at `0` to every translate. Each tetrahedron's surface normal `u` has `u · m < 0`
 for its three side normals `m`, checked exactly; `liftsOut_shift` carries this to every translate. `octet_faces`,
 `octet_layer` and `octet_shared` are decided by the kernel: the bounded search over `a, b ∈ {−1, 0, 1}` finds, for each
@@ -205,7 +210,8 @@ every pair of parts that touch in a polygon the modules list the face `F` of the
 and the polygon `C` (`Rec`). `chkRec` checks exactly: the normal separates the two parts, with only `F` and `G` on the
 plane; `F`, `G` and `C` are convex polygons turning the same way (a fan of positive triangles); every corner of `C`
 lies inside `F` and `G`, is listed in `cs` and is an extreme corner of `C`; every edge of `C` has `F` or `G` on its
-inner side. Then `hull ps ∩ hull qs = hull C` (`recOK_of_chk`): a point of both parts lies on the plane, so in `hull F`
+inner side; every edge of `G` has a corner of `C` strictly on its inner side; and determinant witnesses (`chkSolid`)
+show that both parts have non-empty interior. Then `hull ps ∩ hull qs = hull C` (`recOK_of_chk`): a point of both parts lies on the plane, so in `hull F`
 and `hull G` (`hull_top`), so inside every edge of `C`, so in `hull C` (`poly_mem`, by the fan). Every other pair of
 parts is cut apart by a few planes (`lineOK`, directions from `dirs`) down to a set in a line. `chkSur` checks
 `Surrounded` over all triples of corners of a part; `chkNotSur` checks one face that is not surrounded. Each check is one kernel decision per piece. The records were
@@ -219,7 +225,9 @@ admissible motion on it). For an orthogonal `A` with skew part `S` (turning vect
 are at most `1/3`: a rigid motion differs from its first-order part by a term of second order. At the contact corner
 with the largest penetration a nearby point of the contact polygon strictly inside the neighbour's face is therefore
 carried strictly across the contact plane, into the interior of the neighbour, and nearby interior points of the piece
-with it. `heldIn_of_chk` joins this to the checked contact polygons (`Touch` from `RecOK`); the octahedron of the octet
+with it. `heldIn_of_chk` joins this to the checked contact polygons: `Touch` follows from `RecOK` because, besides the polygon
+equality, a corner of `C` lies strictly inside each edge of the neighbour's face `G` and both parts have non-empty interior,
+which turn a first-order penetration into an interior overlap; the octahedron of the octet
 is checked on a patch with its six tetrahedra and carried to every translate (`Held.vadd`).
 
 ## Files
@@ -285,9 +293,9 @@ angew. Math. 124, 1902). The contact polygons were computed with Sutherland–Ho
 the octahedron is from *Divina proportione* (1509). The Admiral Caps (Kaleidohedra finding F21) and the Admiral layer
 (#47) are DICTO's, with their names. The tetrahedron and octahedron interlockings inside the tetrahedral–octahedral
 honeycomb are those of R. Akpanya, T. Goertzen and A. C. Niemeyer (2024, arXiv:2405.01944); the locking of a layer of
-octahedra is known (Dyskin et al.). New in Proposition 1 is the mixed (111) layer with its split. The octet (the
+octahedra is known (Dyskin et al.). Proposition 1 differs from these works in its object: the mixed (111) layer of octahedra and tetrahedra, in which the octahedra are locked and the tetrahedra lift out; whether this split appears elsewhere in the literature is left open. The octet (the
 tetrahedral–octahedral honeycomb) and its layers are classical; the proof that the layer fills its slab uses the floors
-of three coordinates, as in DICTO's entries for #126 and #122. The step from first-order locking to no finite
+of three coordinates, as in DICTO's entries for #126 and #122 (see related_formalizations in formalization.yaml). The step from first-order locking to no finite
 motion is a standard one in rigidity theory; the proof here is written out for convex parts with polygonal contacts.
 
 ## Papers

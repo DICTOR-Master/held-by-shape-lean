@@ -557,7 +557,7 @@ theorem p050_slideFree_allFaces : SlideFree c_p050 faces_p050 := by
 theorem p057_slideFree_allFaces : SlideFree c_p057 faces_p057 := by
   exact Rec066.Admiral.p057_slideFree_allFaces
 
-/-- The 4 free face pyramids leave along the outward normal of their base, strictly away from every other face; the
+/-- The 4 free face pyramids: the outward normal of their base is admissible at first order, strictly away from every other face; the
 contact corners are among the corners of those faces. -/
 theorem face_pyramids_exit : ∀ p ∈ ([(c_p012, cs_p012, faces_p012, base_p012), (c_p042, cs_p042, faces_p042, base_p042), (c_p050, cs_p050, faces_p050, base_p050), (c_p057, cs_p057, faces_p057, base_p057)] : List (ZV × List Contact × List Contact × Face)), (∀ q ∈ p.2.1, q ∈ p.2.2.1) ∧ LiftsOut p.1 p.2.2.1 p.2.2.2 ∧ ∀ q ∈ p.2.2.1, evV p.2.2.2.1 ⬝ᵥ evV q.1 < 0 := by
   exact Rec066.Admiral.face_pyramids_exit
@@ -861,7 +861,7 @@ theorem p031_slideFree_allFaces : SlideFree c_p031 faces_p031 := by
 /-- The bottom face of a cube: outward normal `-e₃`, its corners those of the listed face corners at height `z = 0`. -/
 def bottom (fs : List Contact) : Face := (((0, 0), (0, 0), (-1, 0)), ((fs.map Prod.snd).filter (fun q => q.2.2 = (0, 0))).dedup)
 
-/-- The 12 tested cubes leave along the outward normal of their bottom face; the contact corners are among the corners
+/-- The 12 tested cubes: the outward normal of their bottom face is admissible at first order; the contact corners are among the corners
 of the other faces. -/
 theorem cubes_exit : ∀ p ∈ ([(c_p009, cs_p009, faces_p009, bottom faces_p009), (c_p010, cs_p010, faces_p010, bottom faces_p010), (c_p015, cs_p015, faces_p015, bottom faces_p015), (c_p016, cs_p016, faces_p016, bottom faces_p016), (c_p017, cs_p017, faces_p017, bottom faces_p017), (c_p018, cs_p018, faces_p018, bottom faces_p018), (c_p022, cs_p022, faces_p022, bottom faces_p022), (c_p023, cs_p023, faces_p023, bottom faces_p023), (c_p024, cs_p024, faces_p024, bottom faces_p024), (c_p025, cs_p025, faces_p025, bottom faces_p025), (c_p030, cs_p030, faces_p030, bottom faces_p030), (c_p031, cs_p031, faces_p031, bottom faces_p031)] : List (ZV × List Contact × List Contact × Face)), (∀ q ∈ p.2.1, q ∈ p.2.2.1) ∧ LiftsOut p.1 p.2.2.1 p.2.2.2 := by
   exact Rec066.Cubes.cubes_exit

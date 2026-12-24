@@ -16,8 +16,10 @@ project:
     (all 21 interior blocks locked) and on a layer of upright cubes (every
     cube free). This entry proves Proposition 1; Proposition 2 for the Lean layer (all 8 icosahedra, the 25 surrounded Admiral Caps, the 22 tested face pyramids); and both calibrations for their tested pieces (21 blocks, 12 cubes) in
     Lean; version 2 (version 1 is registered as PALOMAR-2026-12-21-000076,
-    its 24 theorems unchanged) adds Proposition 1, the exit of each free
-    piece along the outward normal of its base, the invariance of
+    its 24 theorems unchanged) adds Proposition 1, the first-order
+    admissibility of the motion of each free piece along the outward normal of
+    its base (strict inequalities for its side normals; a finite
+    collision-free path is not formalised), the invariance of
     Locked, SlideLocked, Free and SlideFree under scaling the data by
     positive factors, the proof that the layer of Proposition 1 fills its
     slab without overlap, the proof that the exact data are the contact
@@ -69,8 +71,8 @@ sources:
       the layer of octet_faces, octet_layer and octet_shared. Proposition 2
       is admiral_caps_locked, icosahedra_locked,
       face_pyramids_locked and face_pyramids_free (with the four all-faces
-      exit theorems) and face_pyramids_exit (each free pyramid leaves along
-      the outward normal of its base); the calibration is
+      exit theorems) and face_pyramids_exit (for each free pyramid the
+      outward normal of its base is admissible at first order); the calibration is
       dyskin_tetrahedra_locked, cubes_free (with the twelve all-faces exit
       theorems) and cubes_exit; slides alone versus slides with twists is
       slideLocked_of_locked, free_of_slideFree and slideFree_of_liftsOut;
@@ -119,8 +121,9 @@ sources:
     relationship: "background"
     note: >-
       The tetrahedron and octahedron interlockings inside the
-      tetrahedral-octahedral honeycomb (the tetroctahedrille). New in
-      Proposition 1 is the mixed (111) layer with its split.
+      tetrahedral-octahedral honeycomb (the tetroctahedrille). Proposition 1
+      differs in its object, the mixed (111) layer with its split; whether the
+      split appears elsewhere is left open.
     author_endorsement: "n/a"
   - title: "Theorie der einfachen Ungleichungen"
     authors:
@@ -152,8 +155,19 @@ related_formalizations:
     note: >-
       DICTO's entry for paper #126 (PALOMAR-2026-12-04-000069). Shared: the
       module DictoHeptahedra/ZPhi.lean (exact arithmetic in Z[phi], decided
-      positivity and its soundness), the same file. Its theorems are not
-      used here, and this entry's layers and theorems are not in it.
+      positivity and its soundness), the same file. The proof that the layer
+      of Proposition 1 fills its slab follows the covering argument of that
+      entry (Fill.cover_of_htOk: a point is placed by the floors of
+      coordinates); its theorems are not used here, and this entry's layers
+      and theorems are not in it.
+  - id: "https://github.com/DICTOR-Master/platonic-fill-lean"
+    relationship: "other"
+    note: >-
+      DICTO's entry for paper #122. Its theorem octet_tiling (the
+      tetrahedral-octahedral honeycomb tiles space) is the precedent for the
+      slab statement here: the layer of Proposition 1 is one (111) slab of
+      that honeycomb, and the slab is proved to be filled without overlap
+      directly, not derived from octet_tiling; no module is shared.
   - id: "https://github.com/DICTOR-Master/dicto-heptahedra-networks-lean"
     relationship: "other"
     note: >-
@@ -170,11 +184,11 @@ status:
     the layer of octet_faces, octet_layer and octet_shared; Proposition 2,
     admiral_caps_locked (21 Admiral Caps), icosahedra_locked (3),
     face_pyramids_locked (18), face_pyramids_free (4), the four all-faces
-    exit theorems of the free pyramids and face_pyramids_exit (each along
-    the outward normal of its base, u . m < 0); dyskin_tetrahedra_locked
+    exit theorems of the free pyramids and face_pyramids_exit (each: first-order
+    admissibility along the outward normal of its base, u . m < 0); dyskin_tetrahedra_locked
     (21 blocks of Dyskin's layer); cubes_free (12 cubes), the twelve
-    all-faces exit theorems of the cubes and cubes_exit (each along the
-    outward normal of its bottom face); slideLocked_of_locked,
+    all-faces exit theorems of the cubes and cubes_exit (each: first-order
+    admissibility along the outward normal of its bottom face); slideLocked_of_locked,
     free_of_slideFree and slideFree_of_liftsOut; locked_scale,
     slideLocked_scale, free_scale and slideFree_scale; octet_slab_tiling
     (the translates of the octet's three pieces fill the slab between the
@@ -238,7 +252,7 @@ automation:
     certificate; a free pyramid claimed locked with another pyramid's
     certificate; the octet's tetrahedron claimed locked with the
     octahedron's certificate; the octet's octahedron claimed to lift out
-    through its top face; a free pyramid claimed to leave along the
+    through its top face; a free pyramid claimed admissible along the
     reversed normal of its base) were each rejected, as were seven altered
     data of the layer checks (a contact corner moved; a contact corner left
     out; a piece of the rim claimed surrounded; a pyramid with a contact
