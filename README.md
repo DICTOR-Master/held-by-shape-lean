@@ -134,11 +134,18 @@ together by shape alone, apart from a skin of face pyramids on its two surfaces"
 Section 1 ("each piece is held by its neighbours"), says that every piece other than the surface pyramids is locked
 with its neighbours fixed; as a statement about the layer as a whole and about all its pieces it is not formalised,
 and no statement is made for the layer with the free pyramids taken away. A joint first-order certificate for the face
-contacts does not exist: in each tetrahedron of the layer the three inner face pyramids can slide together, each along
-one edge of the base of the surface pyramid, with every face-contact condition an equality (found by exact computation
-for the 6 tetrahedra in the interior of the patch; not a Lean statement); a first-order test on the face contacts
-therefore cannot exclude this joint motion. The paper's "every icosahedron" is `icosahedra_all_locked`, for all 8
-icosahedra of `Admiral.layer`. Its "every interior Admiral Cap" is `interior_caps_locked`, for the 25 caps of the
+contacts alone does not exist: in each tetrahedron of the layer the three inner face pyramids have a joint slide, each
+along one edge of the base of the surface pyramid, for which every face-contact condition is an equality (exact
+computation for the 6 tetrahedra in the interior of the patch; not a Lean statement). This slide is not a motion:
+moved by any part of it, in either direction, each of the three pyramids overlaps in its interior an icosahedron that
+it meets only along an edge (exact computation for the 6 tetrahedra; for face pyramid 13 it is the library theorem
+`Rec066.Admiral.trio_slide_blocked`, not compared: for every 0 < s ≤ 1 the pyramid moved by s times the slide, of
+length 0.45 of its longest edge, or by s times the opposite slide, overlaps an icosahedron). So the three pyramids are
+held by edge contacts, which `Locked` and `Held` do not use. With these six slides excluded, a floating-point
+computation finds no other joint first-order motion of the 64 surrounded pieces that are not surface pyramids, the rim
+and the surface pyramids fixed (the contact conditions have a positive combination equal to zero, and rank 378 of
+384); this is not exact and not a Lean statement. The paper's "every icosahedron" is `icosahedra_all_locked`, for all
+8 icosahedra of `Admiral.layer`. Its "every interior Admiral Cap" is `interior_caps_locked`, for the 25 caps of the
 layer that are `Surrounded` (the 21 tested by the study and the caps 34, 39, 94 and 119), with `rim_caps` for the
 other 23, each of which has a face that is not surrounded because the patch ends there; of these 23, the caps 111 and
 113 are locked in the patch all the same (library theorems, not compared) and the other 21 are not, the patch lacking
@@ -221,9 +228,10 @@ is checked on a patch with its six tetrahedra and carried to every translate (`H
 | `Rec066/AdmiralHeld.lean`, `DyskinHeld.lean`, `CubesHeld.lean` | the statements on the layers |
 | `Rec066/AdmiralMore.lean`, `AdmiralMorePieces1.lean` … `4` | the 5 other icosahedra and 27 other Admiral Caps: contact corners, certificates, contact polygons and checks |
 | `Rec066/AdmiralAll.lean` | every icosahedron, every surrounded cap, the caps of the rim |
+| `Rec066/Slide.lean`, `Rec066/AdmiralTrio.lean` | not compared: a slide that makes two touching convex bodies overlap (`slide_overlap_of_chk`), and the joint slide of three face pyramids blocked by an icosahedron on an edge (`trio_slide_blocked`) |
 | `DictoHeptahedra/ZPhi.lean` | exact arithmetic in ℤ[φ] and its evaluation in ℝ |
 | `scripts/mk_challenge.py` | writes `Challenge.lean` and `Solution.lean` from the library text |
-| `scripts/gen_layer.py`, `scripts/gen_more.py` | wrote the layer modules from the study's exact data (it needs the study's Python modules; not needed to check the entry) |
+| `scripts/gen_layer.py`, `scripts/gen_more.py`, `scripts/gen_trio.py` | wrote the layer modules from the study's exact data (it needs the study's Python modules; not needed to check the entry) |
 
 The `Rec066` and `DictoHeptahedra` modules are those of DICTO's Lean library, unchanged except for the module header
 (`module`, `public import`, `@[expose] public section`); the Python generators named in their comments

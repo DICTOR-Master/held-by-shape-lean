@@ -200,7 +200,8 @@ status:
     of the rim that are not locked in the patch, which lacks their outer
     neighbours; the motion of several pieces at once (Held moves one piece with
     the others fixed; a joint first-order certificate for the face
-    contacts does not exist); a finite collision-free path out of the
+    contacts alone does not exist, the joint slide of three face pyramids
+    being blocked only by edge contacts); a finite collision-free path out of the
     layer for the free pieces.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -275,9 +276,15 @@ fidelity:
     icosahedra and the 4 other surrounded caps): one piece, all others
     fixed, every rigid motion within some epsilon of the identity; contacts
     are the face contacts. A joint first-order certificate for the face
-    contacts does not exist: the three inner face pyramids of a tetrahedron
-    can slide together with every face-contact condition an equality (exact
-    computation, not a Lean statement). (8) "Interior" is Surrounded, a
+    contacts alone does not exist: the three inner face pyramids of a
+    tetrahedron have a joint slide with every face-contact condition an
+    equality (exact computation, not a Lean statement). The slide is not a
+    motion: moved by any part of it, in either direction, each pyramid
+    overlaps an icosahedron that it meets only along an edge (exact
+    computation for 6 tetrahedra; library theorem
+    Rec066.Admiral.trio_slide_blocked for face pyramid 13, not compared).
+    The pyramids are held by edge contacts, which Locked and Held do not
+    use. (8) "Interior" is Surrounded, a
     condition on the planes of the faces; 25 Admiral Caps of the Lean layer
     are surrounded, the 21 tested by the study and 4 more.
 
